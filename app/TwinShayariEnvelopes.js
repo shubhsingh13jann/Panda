@@ -890,9 +890,87 @@ export default function TwinShayariEnvelopes({ onContinue, playRustle }) {
   const [isMobile, setIsMobile] = useState(false)
 
   const timersRef = useRef([])
-  const unlockWritingAudio = () => {}
-  const playPenStroke = () => {}
-  const playFinishChime = () => {}
+  const audioCtxRef = useRef(null)
+  const noiseBufRef = useRef(null)
+
+  const unlockWritingAudio = useCallback(() => {
+    if (typeof window === 'undefined') return null
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext
+      if (AudioCtx && !audioCtxRef.current) {
+        audioCtxRef.current = new AudioCtx()
+      }
+      const ctx = audioCtxRef.current
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {})
+      }
+      if (ctx && !noiseBufRef.current) {
+        const len = Math.floor(ctx.sampleRate * 0.2)
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate)
+        const data = buf.getChannelData(0)
+        for (let i = 0; i < len; i++) {
+          data[i] = Math.random() * 2 - 1
+        }
+        noiseBufRef.current = buf
+      }
+      return ctx
+    } catch {
+      return null
+    }
+  }, [])
+
+  const playPenStroke = useCallback(() => {
+    const ctx = audioCtxRef.current
+    const noiseBuf = noiseBufRef.current
+    if (!ctx || !noiseBuf || ctx.state !== 'running') return
+    try {
+      const now = ctx.currentTime
+      const dur = 0.044
+      const src = ctx.createBufferSource()
+      src.buffer = noiseBuf
+      src.playbackRate.value = 0.88 + Math.random() * 0.26
+
+      const bp = ctx.createBiquadFilter()
+      bp.type = 'bandpass'
+      bp.frequency.setValueAtTime(2450 + Math.random() * 950, now)
+      bp.Q.setValueAtTime(2.6, now)
+
+      const gain = ctx.createGain()
+      const peak = 0.14 + Math.random() * 0.07
+      gain.gain.setValueAtTime(0.001, now)
+      gain.gain.linearRampToValueAtTime(peak, now + 0.01)
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur)
+
+      src.connect(bp)
+      bp.connect(gain)
+      gain.connect(ctx.destination)
+      src.start(now, Math.random() * 0.12, dur)
+    } catch {
+      // Optional writing SFX
+    }
+  }, [])
+
+  const playFinishChime = useCallback(() => {
+    const ctx = audioCtxRef.current
+    if (!ctx || ctx.state !== 'running') return
+    try {
+      const now = ctx.currentTime
+      ;[1046.5, 1318.5, 1567.98].forEach((freq, idx) => {
+        const osc = ctx.createOscillator()
+        const g = ctx.createGain()
+        osc.type = 'triangle'
+        osc.frequency.setValueAtTime(freq, now + idx * 0.075)
+        g.gain.setValueAtTime(0.055, now + idx * 0.075)
+        g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.075 + 0.34)
+        osc.connect(g)
+        g.connect(ctx.destination)
+        osc.start(now + idx * 0.075)
+        osc.stop(now + idx * 0.075 + 0.36)
+      })
+    } catch {
+      // Optional chime
+    }
+  }, [])
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((t) => clearTimeout(t))
