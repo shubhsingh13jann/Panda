@@ -86,7 +86,7 @@ function RoyalFountainPen() {
       viewBox="0 0 80 80"
       style={{
         overflow: 'visible',
-        filter: 'drop-shadow(0 4px 10px rgba(15, 23, 42, 0.28))',
+        filter: 'drop-shadow(0 3px 5px rgba(15, 23, 42, 0.22))',
       }}
       aria-hidden="true"
     >
@@ -860,7 +860,7 @@ function ParchmentWritingSheet({
                 marginLeft: '-3px',
                 marginTop: '-71px',
                 transformOrigin: '3px 71px',
-                backdropFilter: 'blur(12px)',
+                willChange: 'transform',
                 pointerEvents: 'none',
                 zIndex: 10,
               }}
