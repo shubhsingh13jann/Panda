@@ -308,7 +308,7 @@ function GiftBox({ open, onClick }) {
       }}
       role="button"
       tabIndex={0}
-      aria-label="Open the gift box"
+      aria-label="Open the Sakura and Pearl Rose-Gold gift box"
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault()
@@ -317,15 +317,44 @@ function GiftBox({ open, onClick }) {
       }}
     >
       <div className="bear-gift-box-inner">
-        <div className="bear-gift-box-body" style={{ background: 'linear-gradient(135deg, #059669 0%, #047857 100%)' }} />
-        <div className="bear-gift-box-glow" />
-        <div className="bear-gift-box-lid" style={{ background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)' }}>
-          <div className="bear-gift-lid-ribbon" style={{ background: '#fbbf24' }} />
+        {/* Treasure Glow & Golden Light Rays Pouring Out on Open (Extra E) */}
+        <div className="bear-gift-treasure-rays" aria-hidden="true" />
+        <div className="bear-gift-box-glow" aria-hidden="true" />
+
+        {/* Sakura-Blush Quilted Box Body + Criss-Cross Rose-Gold Ribbons (Extra B & D) */}
+        <div className="bear-gift-box-body">
+          <span className="bear-gift-ribbon-h" aria-hidden="true" />
+          <span className="bear-gift-ribbon-v" aria-hidden="true" />
+          <span className="bear-gift-corner bl" aria-hidden="true" />
+          <span className="bear-gift-corner br" aria-hidden="true" />
         </div>
+
+        {/* Pearl-White Satin Lid with Gold Bevel Rim (Extra D) */}
+        <div className="bear-gift-box-lid">
+          <div className="bear-gift-lid-ribbon" />
+          <div className="bear-gift-lid-rim" aria-hidden="true" />
+        </div>
+
+        {/* Sculpted 4-Loop Silk Bow + Ribbon Tails + Heart Clasp (Extra A) */}
         <div className="bear-gift-bow">
-          <div className="bear-gift-bow-loop left" style={{ borderColor: '#fbbf24' }} />
-          <div className="bear-gift-bow-loop right" style={{ borderColor: '#fbbf24' }} />
-          <div className="bear-gift-bow-knot" style={{ background: '#f59e0b' }} />
+          <div className="bear-gift-bow-tail left" aria-hidden="true" />
+          <div className="bear-gift-bow-tail right" aria-hidden="true" />
+          <div className="bear-gift-bow-loop back-left" aria-hidden="true" />
+          <div className="bear-gift-bow-loop back-right" aria-hidden="true" />
+          <div className="bear-gift-bow-loop left" />
+          <div className="bear-gift-bow-loop right" />
+          <div className="bear-gift-bow-knot">
+            <span className="bear-gift-bow-clasp" aria-hidden="true">♥</span>
+          </div>
+        </div>
+
+        {/* Dangling Calligraphic Gift Tag (Extra C) */}
+        <div className="bear-gift-tag" aria-hidden="true">
+          <span className="bear-gift-tag-string" />
+          <span className="bear-gift-tag-card">
+            <span className="bear-gift-tag-eyelet" />
+            For Gg 🐼
+          </span>
         </div>
       </div>
     </div>
@@ -392,7 +421,7 @@ export default function BearGiftStage({ open, burstKey, onOpen }) {
 
         <GiftBox open={open} onClick={onOpen} />
 
-        <div className={`bear-gift-reveal-card ${open ? 'show' : ''}`} style={{ borderColor: '#10b981', color: '#064e3b' }}>
+        <div className={`bear-gift-reveal-card ${open ? 'show' : ''}`} style={{ borderColor: '#f472b6', color: '#881337' }}>
           You&apos;re invited Gg🐼! <span className="small">opening your grand surprise…</span>
         </div>
 
