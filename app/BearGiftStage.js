@@ -361,6 +361,10 @@ function GiftBox({ open, onClick }) {
   )
 }
 
+/**
+ * Velvet Cocoa-Espresso & Liquid-Gold boutique gift stage showcasing Panda holding
+ * the Sakura-Blush & Pearl-White keepsake gift box before unveiling the story page.
+ */
 export default function BearGiftStage({ open, burstKey, onOpen }) {
   const ambient = useMemo(
     () =>
