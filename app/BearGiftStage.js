@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from 'react'
 import GiftBoxParticles from './GiftBoxParticles'
+import GiftBoutiqueBackdrop from './GiftBoutiqueBackdrop'
 
 function PandaArt() {
   return (
@@ -348,7 +349,14 @@ export default function BearGiftStage({ open, burstKey, onOpen }) {
   )
 
   return (
-    <section className="bear-gift-root" style={{ background: 'radial-gradient(circle at 50% 40%, #064e3b 0%, #022c22 75%, #011611 100%)' }}>
+    <section
+      className="bear-gift-root"
+      style={{
+        background:
+          'radial-gradient(ellipse 62% 52% at 50% 42%, rgba(251, 191, 36, 0.16) 0%, rgba(120, 53, 15, 0.25) 36%, rgba(36, 20, 16, 0.88) 68%, #09080a 100%), linear-gradient(145deg, #09080a 0%, #1d110d 52%, #0e0c0d 100%)',
+      }}
+    >
+      <GiftBoutiqueBackdrop />
       <GiftBoxParticles heartScale={0.30} />
 
       {ambient.map((item) => (
@@ -369,20 +377,20 @@ export default function BearGiftStage({ open, burstKey, onOpen }) {
       ))}
 
       <div className="bear-gift-title">
-        <div className="bear-gift-eyebrow" style={{ color: '#a7f3d0' }}>A Special Surprise for My Cutie Gg🐼🥰❤️</div>
-        <h1 style={{ color: '#ffffff', textShadow: '0 2px 14px rgba(0,0,0,0.4)' }}>
+        <div className="bear-gift-eyebrow" style={{ color: '#fde68a' }}>A Special Surprise for My Cutie Gg🐼🥰❤️</div>
+        <h1 style={{ color: '#ffffff', textShadow: '0 2px 14px rgba(0,0,0,0.45)' }}>
           Meri cutii Panda🐼🥰❤️ Gg ke liye ek special surprise hai
         </h1>
       </div>
 
       <div className="bear-gift-stage">
+        <div className="bear-gift-floor-shadow" />
+
         <div className="bear-gift-wrap">
           <PandaArt />
         </div>
 
         <GiftBox open={open} onClick={onOpen} />
-
-        <div className="bear-gift-floor-shadow" />
 
         <div className={`bear-gift-reveal-card ${open ? 'show' : ''}`} style={{ borderColor: '#10b981', color: '#064e3b' }}>
           You&apos;re invited Gg🐼! <span className="small">opening your grand surprise…</span>
@@ -393,7 +401,7 @@ export default function BearGiftStage({ open, burstKey, onOpen }) {
 
       <div
         className="bear-gift-tap-hint"
-        style={{ color: '#a7f3d0', opacity: open ? 0 : 1, pointerEvents: 'none' }}
+        style={{ color: '#fde68a', opacity: open ? 0 : 1, pointerEvents: 'none' }}
       >
         tap the golden bow to open Gg🐼 ✦
       </div>
