@@ -699,7 +699,7 @@ export default function BirthdayPage() {
             }}
           >
             <div className="cake-header">
-              <p className="cake-eyebrow">✨ A Royal Birthday Wish Celebration ✨</p>
+              <p className="cake-eyebrow">👑 A Royal Celebration for My Beautiful Panda Gg🐼❤️🥰 👑</p>
               <h2 className="cake-title">Make a Wish, Gg!</h2>
               <p className="cake-sub">Phoonk maar ke apni wish maango Gg🐼 🌟✨</p>
             </div>
@@ -809,7 +809,7 @@ export default function BirthdayPage() {
               </p>
 
               <p className="hero-tagline">
-                &ldquo;Aapka hona hi hum sabke chehre pe muskaan la deta hai — Happy Birthday Gg!&rdquo;
+                &ldquo;Aapka hona hi hum sabke chehre pe muskaan la deta hai — Happy Birthday Gg❤️🥰💕!&rdquo;
               </p>
 
               <div className="hero-toy-bar" role="group" aria-label="Play with Panda">
