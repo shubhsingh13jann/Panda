@@ -319,7 +319,7 @@ export default function EnvelopePromise({ openingEnvelope, onPromise }) {
               lineHeight: 1.35,
             }}
           >
-            First promise me ki aap hamesha muskurati rahengi
+            First promise me ki aap hamesha muskurati rahengi 🥹
           </h2>
 
           <p
@@ -331,7 +331,7 @@ export default function EnvelopePromise({ openingEnvelope, onPromise }) {
               marginBottom: '1.8rem',
             }}
           >
-            Aap hamesha sabka itna khayal rakhti ho, sabko sambhalti ho... par aaj apne chote bhai ko ek pyara sa promise chahiye: chahe din kaisa bhi ho, aap apni smile kabhi khona mat. Aaj ka yeh special surprise tabhi khulega jab meri Gg🐼 yeh promise karegi! 🥹💚
+            Aap hamesha sabka itna khayal rakhti ho, sabko sambhalti ho... par aaj apne chote bhai ko ek pyara sa promise chahiye: chahe din kaisa bhi ho, aap apni smile kabhi khona mat. Aaj ka yeh special surprise tabhi khulega jab meri pyari Gg🐼🥰❤️ yeh promise karegi! 🥹💚
           </p>
 
           <div
@@ -364,7 +364,7 @@ export default function EnvelopePromise({ openingEnvelope, onPromise }) {
                 boxShadow: '0 12px 32px rgba(16,185,129,0.4)',
               }}
             >
-              Promise Karti Hoon 🐼
+              Promise Karti Hoon 🥰
             </motion.button>
             <span className="promise-seal-flower" style={{ fontSize: '1.5rem' }}>🌸</span>
           </div>
@@ -457,7 +457,7 @@ export default function EnvelopePromise({ openingEnvelope, onPromise }) {
                 fontWeight="bold"
                 letterSpacing="0.08em"
               >
-                ✦ Tap to open, Gg🐼 ✦
+                ✦ Gg🐼🥰❤️, Jaldi se open kijuye ✦
               </text>
             </g>
           )}
