@@ -1084,6 +1084,23 @@ export default function BalloonRoseStage({ onComplete }) {
 
   // Stage: 'balloons' -> 'puzzle' -> 'shayari' -> 'lotus'
   const [stage, setStage] = useState('balloons')
+  const [showInfo, setShowInfo] = useState(false)
+  const infoDockRef = useRef(null)
+
+  useEffect(() => {
+    if (stage !== 'balloons') {
+      setShowInfo(false)
+      return
+    }
+    if (!showInfo) return
+    const handleOutsideTap = (e) => {
+      if (infoDockRef.current && !infoDockRef.current.contains(e.target)) {
+        setShowInfo(false)
+      }
+    }
+    document.addEventListener('pointerdown', handleOutsideTap)
+    return () => document.removeEventListener('pointerdown', handleOutsideTap)
+  }, [stage, showInfo])
 
   const audioCtxRef = useRef(null)
   const rawAudioRef = useRef({})
@@ -1457,69 +1474,332 @@ export default function BalloonRoseStage({ onComplete }) {
         />
       )}
 
-      {/* ── DART QUIVER COUNTER & BOTTOM BANNER MESSAGE ── */}
+      {/* ── DART QUIVER COUNTER & CUTE INFO POPOVER BUTTON ── */}
       {stage === 'balloons' && (
         <div
+          ref={infoDockRef}
           style={{
             position: 'absolute',
-            bottom: 'clamp(0.75rem, 2.5vh, 1.8rem)',
+            bottom: 'clamp(0.85rem, 2.5vh, 1.75rem)',
             left: '50%',
             transform: 'translateX(-50%)',
-            textAlign: 'center',
-            pointerEvents: 'none',
-            userSelect: 'none',
-            zIndex: 5,
-            width: 'min(94vw, 900px)',
-            padding: '0 10px',
-            boxSizing: 'border-box',
+            zIndex: 8,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            gap: '8px',
+            pointerEvents: 'none',
+            userSelect: 'none',
+            width: 'min(94vw, 480px)',
           }}
         >
+          {/* Expandable Cute Storybook Info Card */}
+          <AnimatePresence>
+            {showInfo && (
+              <motion.div
+                key="balloon-info-popover"
+                role="dialog"
+                aria-label="Birthday Balloon Flight Guide"
+                initial={{ opacity: 0, y: 14, scale: 0.92 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 10, scale: 0.94 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 26 }}
+                style={{
+                  position: 'relative',
+                  marginBottom: '12px',
+                  width: 'min(92vw, 430px)',
+                  padding: '14px 16px 13px',
+                  borderRadius: '24px',
+                  background:
+                    'linear-gradient(155deg, rgba(255, 253, 248, 0.97) 0%, rgba(255, 241, 246, 0.96) 55%, rgba(236, 254, 255, 0.96) 100%)',
+                  border: '2px solid rgba(251, 191, 36, 0.72)',
+                  boxShadow:
+                    '0 18px 40px rgba(15, 23, 42, 0.22), 0 0 0 4px rgba(255, 255, 255, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+                  backdropFilter: 'blur(14px)',
+                  pointerEvents: 'auto',
+                  textAlign: 'center',
+                  boxSizing: 'border-box',
+                }}
+              >
+                {/* Header strip & close button */}
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '8px',
+                    marginBottom: '8px',
+                  }}
+                >
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      padding: '3px 11px',
+                      borderRadius: '999px',
+                      background:
+                        'linear-gradient(135deg, rgba(251, 113, 133, 0.16), rgba(251, 191, 36, 0.2))',
+                      border: '1px solid rgba(244, 63, 94, 0.28)',
+                      color: '#9f1239',
+                      fontFamily: 'system-ui, sans-serif',
+                      fontSize: '0.7rem',
+                      fontWeight: 800,
+                      letterSpacing: '0.5px',
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    <span>🎈</span>
+                    <span>Flight Guide</span>
+                    <span>✨</span>
+                  </span>
+
+                  <motion.button
+                    type="button"
+                    aria-label="Close guide"
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                    onClick={() => {
+                      setShowInfo(false)
+                    }}
+                    style={{
+                      width: '26px',
+                      height: '26px',
+                      borderRadius: '999px',
+                      border: '1px solid rgba(244, 63, 94, 0.25)',
+                      background: 'rgba(255, 228, 230, 0.85)',
+                      color: '#be123c',
+                      fontSize: '0.78rem',
+                      fontWeight: 800,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      padding: 0,
+                      lineHeight: 1,
+                    }}
+                  >
+                    ✕
+                  </motion.button>
+                </div>
+
+                {/* Main Hinglish message preserved verbatim */}
+                <p
+                  style={{
+                    margin: 0,
+                    color: '#6b1d45',
+                    fontSize: 'clamp(1.06rem, 2.5vw, 1.36rem)',
+                    fontFamily: "'Dancing Script', cursive",
+                    fontWeight: 700,
+                    lineHeight: 1.42,
+                    textShadow: '0 1px 0 rgba(255, 255, 255, 0.9)',
+                  }}
+                >
+                  🐼 Gg! Kisi bhi Panda Balloon ko tap karo aur pop karo! 🎈 Har balloon mein ek cute puzzle piece chhipa hai! 🧩💗
+                </p>
+
+                {/* Cute mini pastel step chips */}
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    justifyContent: 'center',
+                    gap: '6px',
+                    marginTop: '10px',
+                    paddingTop: '9px',
+                    borderTop: '1px dashed rgba(244, 114, 182, 0.35)',
+                  }}
+                >
+                  {[
+                    { icon: '🎯', label: 'Pop 6 Balloons' },
+                    { icon: '🧩', label: 'Solve Puzzle' },
+                    { icon: '🌸', label: 'Unlock Surprise' },
+                  ].map((step) => (
+                    <span
+                      key={step.label}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        padding: '3px 9px',
+                        borderRadius: '999px',
+                        background: 'rgba(255, 255, 255, 0.86)',
+                        border: '1px solid rgba(16, 185, 129, 0.25)',
+                        color: '#0f766e',
+                        fontFamily: 'system-ui, sans-serif',
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                      }}
+                    >
+                      <span>{step.icon}</span>
+                      <span>{step.label}</span>
+                    </span>
+                  ))}
+                </div>
+
+                {/* Little pointer triangle down toward the dock */}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    bottom: '-8px',
+                    left: '50%',
+                    transform: 'translateX(-50%) rotate(45deg)',
+                    width: '14px',
+                    height: '14px',
+                    background: 'rgba(242, 250, 252, 0.98)',
+                    borderRight: '2px solid rgba(251, 191, 36, 0.72)',
+                    borderBottom: '2px solid rgba(251, 191, 36, 0.72)',
+                    borderBottomRightRadius: '3px',
+                  }}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Frosted Pearl-Cream Dock: Dart Counter + Cute Panda-Ear Info Button */}
           <div
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: '8px',
-              padding: '5px 14px',
+              padding: '5px 7px 5px 14px',
               borderRadius: '999px',
-              background: 'rgba(10, 32, 48, 0.72)',
-              border: '1.5px solid rgba(251, 191, 36, 0.6)',
-              boxShadow: '0 6px 18px rgba(0, 0, 0, 0.25)',
-              backdropFilter: 'blur(8px)',
-              color: '#fef08a',
-              fontFamily: 'system-ui, sans-serif',
-              fontSize: 'clamp(0.74rem, 1.5vw, 0.88rem)',
-              fontWeight: 700,
-              letterSpacing: '0.4px',
+              background:
+                'linear-gradient(135deg, rgba(255, 252, 245, 0.92) 0%, rgba(255, 241, 246, 0.9) 55%, rgba(236, 253, 245, 0.9) 100%)',
+              border: '1.5px solid rgba(251, 191, 36, 0.72)',
+              boxShadow:
+                '0 10px 26px rgba(15, 23, 42, 0.18), 0 0 0 3px rgba(255, 255, 255, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+              backdropFilter: 'blur(12px)',
+              pointerEvents: 'auto',
             }}
           >
-            <span>🎯</span>
-            <span>Birthday Darts Ready: {remainingDarts} / 6</span>
-          </div>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '7px',
+                color: '#115e59',
+                fontFamily: 'system-ui, sans-serif',
+                fontSize: 'clamp(0.75rem, 1.6vw, 0.88rem)',
+                fontWeight: 800,
+                letterSpacing: '0.25px',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span>🎯</span>
+              <span>Darts Ready:</span>
+              <span
+                style={{
+                  padding: '2px 9px',
+                  borderRadius: '999px',
+                  background:
+                    remainingDarts > 0
+                      ? 'linear-gradient(135deg, #fde68a, #fbcfe8)'
+                      : 'linear-gradient(135deg, #a7f3d0, #6ee7b7)',
+                  color: '#7c2d12',
+                  fontSize: '0.78rem',
+                  fontWeight: 900,
+                  border: '1px solid rgba(245, 158, 11, 0.45)',
+                }}
+              >
+                {remainingDarts} / 6
+              </span>
+            </div>
 
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            style={{
-              margin: 0,
-              padding: '8px 18px',
-              borderRadius: '18px',
-              background: 'rgba(6, 28, 38, 0.62)',
-              border: '1px solid rgba(255, 255, 255, 0.2)',
-              backdropFilter: 'blur(8px)',
-              color: 'rgba(255,255,255,0.97)',
-              fontSize: 'clamp(0.95rem, 2vw, 1.55rem)',
-              fontFamily: "'Dancing Script', cursive",
-              fontWeight: 700,
-              textShadow: '0 2px 10px rgba(0,0,0,0.45)',
-              lineHeight: 1.35,
-            }}
-          >
-            Gg🐼! Kisi bhi Panda Balloon pe tap karke 🎯 Dart maaro aur basket ko safe utaro! 🎈🧺 — Har balloon me chhipa hai 1 puzzle piece! 🧩
-          </motion.p>
+            {/* Cute Panda-Eared Interactive `i` Button */}
+            <motion.button
+              type="button"
+              aria-label={showInfo ? 'Hide balloon guide' : 'Show balloon guide'}
+              aria-expanded={showInfo}
+              whileHover={{ scale: 1.09, y: -1 }}
+              whileTap={{ scale: 0.92 }}
+              onClick={() => {
+                setShowInfo((prev) => !prev)
+              }}
+              style={{
+                position: 'relative',
+                width: '36px',
+                height: '36px',
+                borderRadius: '999px',
+                border: showInfo
+                  ? '1.5px solid #fff1f2'
+                  : '1.5px solid rgba(244, 63, 94, 0.45)',
+                background: showInfo
+                  ? 'linear-gradient(135deg, #fb7185 0%, #f43f5e 100%)'
+                  : 'linear-gradient(135deg, #fff1f2 0%, #ffe4e6 55%, #fef3c7 100%)',
+                color: showInfo ? '#ffffff' : '#be123c',
+                boxShadow: showInfo
+                  ? '0 4px 14px rgba(244, 63, 94, 0.42)'
+                  : '0 4px 12px rgba(244, 114, 182, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: 0,
+                flexShrink: 0,
+              }}
+            >
+              {/* Tiny cute panda ears perched on top of the i-button */}
+              <span
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  top: '-4px',
+                  left: '3px',
+                  width: '9px',
+                  height: '9px',
+                  borderRadius: '50%',
+                  background: '#1e293b',
+                  border: '1.5px solid #fff8f1',
+                  boxShadow: '0 1px 2px rgba(0,0,0,0.18)',
+                }}
+              />
+              <span
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  top: '-4px',
+                  right: '3px',
+                  width: '9px',
+                  height: '9px',
+                  borderRadius: '50%',
+                  background: '#1e293b',
+                  border: '1.5px solid #fff8f1',
+                  boxShadow: '0 1px 2px rgba(0,0,0,0.18)',
+                }}
+              />
+
+              {/* Subtle pulsing attention halo when unopened */}
+              {!showInfo && (
+                <motion.span
+                  aria-hidden="true"
+                  animate={{ scale: [1, 1.38, 1], opacity: [0.55, 0, 0.55] }}
+                  transition={{ repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}
+                  style={{
+                    position: 'absolute',
+                    inset: '-3px',
+                    borderRadius: '999px',
+                    border: '2px solid rgba(251, 113, 133, 0.6)',
+                    pointerEvents: 'none',
+                  }}
+                />
+              )}
+
+              <span
+                style={{
+                  fontFamily: "Georgia, 'Times New Roman', serif",
+                  fontStyle: 'italic',
+                  fontWeight: 900,
+                  fontSize: '1.08rem',
+                  lineHeight: 1,
+                  position: 'relative',
+                  top: '0.5px',
+                }}
+              >
+                i
+              </span>
+            </motion.button>
+          </div>
         </div>
       )}
     </section>
