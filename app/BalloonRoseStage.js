@@ -9,17 +9,11 @@ import {
 } from './PandaPuzzleArtwork'
 import BotanicalGardenStage from './BotanicalGardenStage'
 import BalloonSkyBackdrop from './BalloonSkyBackdrop'
+import TwinShayariEnvelopes from './TwinShayariEnvelopes'
 
 /* ══════════════════════════════════════════════
    CONSTANTS & DATA (CONCEPT 2: HOT-AIR BASKET)
 ══════════════════════════════════════════════ */
-
-const SHAYARI = `"तुम हँसो तो घर में रौनक आ जाए,
-तुम्हारी डांट में भी प्यार छुपा नज़र आए 🥹💚
-जब भी कभी मैं परेशान हुआ,
-सबसे पहले तुम्हारी ही याद आए 🥺🐼
-ऐसी कोई जगह नहीं इस दुनिया में,
-जहाँ मुझे अपनी प्यारी Gg🐼 की याद न आए 💛🌸"`
 
 const PANDA_HOT_AIR_CONFIG = [
   {
@@ -1465,73 +1459,12 @@ export default function BalloonRoseStage({ onComplete }) {
         </div>
       )}
 
-      {/* ── STAGE 3: SHAYARI LETTER (UNLOCKED AFTER SOLVING JIGSAW) ── */}
+      {/* ── STAGE 3: TWIN KEEPSAKE ENVELOPES WITH LIVE FOUNTAIN PEN SHAYARI ── */}
       {stage === 'shayari' && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.85, y: 30 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          style={{
-            width: 'min(92vw, 560px)',
-            background: 'linear-gradient(155deg, #ffffff 0%, #f0fdf4 50%, #ecfdf5 100%)',
-            border: '2px solid #a7f3d0',
-            borderRadius: '24px',
-            padding: 'clamp(20px, 4vh, 32px) clamp(18px, 4vw, 36px)',
-            boxShadow:
-              '0 30px 70px rgba(16,185,129,0.35), 0 0 0 6px rgba(255,255,255,0.7)',
-            textAlign: 'center',
-            boxSizing: 'border-box',
-            zIndex: 15,
-            cursor: 'pointer',
-          }}
-          onClick={() => setStage('lotus')}
-        >
-          <div style={{ fontSize: '18px', color: '#10b981', marginBottom: '8px' }}>
-            🎋 ✦ 👑 QUEEN GG'S BIRTHDAY FLIGHT 🐼 ✦ 🎋
-          </div>
-
-          <div
-            style={{
-              fontFamily: "'Dancing Script', cursive",
-              color: '#064e3b',
-              whiteSpace: 'pre-line',
-              fontSize: 'clamp(1.15rem, 2.5vw, 1.55rem)',
-              lineHeight: 1.55,
-              fontWeight: 700,
-              margin: '12px 0',
-            }}
-          >
-            {SHAYARI}
-          </div>
-
-          <div
-            style={{
-              width: '60%',
-              height: '1px',
-              background: 'linear-gradient(90deg, transparent, #34d399, transparent)',
-              margin: '14px auto',
-            }}
-          />
-
-          <motion.div
-            animate={{ scale: [1, 1.05, 1] }}
-            transition={{ repeat: Infinity, duration: 1.8 }}
-            style={{
-              fontSize: 'clamp(0.85rem, 1.8vw, 1rem)',
-              color: '#059669',
-              fontFamily: 'system-ui, sans-serif',
-              letterSpacing: '2px',
-              textTransform: 'uppercase',
-              fontWeight: 800,
-              background: 'rgba(16, 185, 129, 0.12)',
-              padding: '8px 18px',
-              borderRadius: '20px',
-              display: 'inline-block',
-            }}
-          >
-            🌸 Enter the Enchanted Botanical Garden 🌿
-          </motion.div>
-        </motion.div>
+        <TwinShayariEnvelopes
+          onContinue={() => setStage('lotus')}
+          playRustle={playEnvelopeRustle}
+        />
       )}
 
       {/* ── STAGE 4: ENCHANTED BOTANICAL SUNRISE GARDEN & LAKE ── */}
