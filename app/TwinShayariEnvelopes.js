@@ -78,6 +78,107 @@ const ENVELOPE_LETTERS = [
    ROYAL GOLD-NIB FOUNTAIN PEN SVG (NIB TIP ANCHORED AT BOTTOM-LEFT (0, 0))
 ══════════════════════════════════════════════════════════════════════════ */
 
+function RoyalFountainPen() {
+  return (
+    <svg
+      width="74"
+      height="74"
+      viewBox="0 0 80 80"
+      style={{
+        overflow: 'visible',
+        filter: 'drop-shadow(0 4px 10px rgba(15, 23, 42, 0.28))',
+      }}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="penBarrelGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#fffdf7" />
+          <stop offset="48%" stopColor="#ffe4e6" />
+          <stop offset="100%" stopColor="#f43f5e" />
+        </linearGradient>
+        <linearGradient id="penGoldGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#fef9c3" />
+          <stop offset="45%" stopColor="#fbbf24" />
+          <stop offset="100%" stopColor="#b45309" />
+        </linearGradient>
+        <linearGradient id="nibGoldGrad" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stopColor="#fde047" />
+          <stop offset="55%" stopColor="#f59e0b" />
+          <stop offset="100%" stopColor="#78350f" />
+        </linearGradient>
+      </defs>
+
+      {/* Subtle wet ink spark right at the nib tip (3, 77) */}
+      <circle cx="3" cy="77" r="3.2" fill="#f59e0b" opacity="0.65" />
+      <circle cx="3" cy="77" r="1.5" fill="#fffbeb" />
+
+      {/* Pen slanted naturally down-left from top-right like a hand writing */}
+      <g transform="translate(3, 77) rotate(-42) translate(-3, -77)">
+        {/* Shimmering Gold Beveled Nib */}
+        <path
+          d="M 3 77 L 10 60 L 14 64 L 18 68 Z"
+          fill="url(#nibGoldGrad)"
+          stroke="#78350f"
+          strokeWidth="0.9"
+          strokeLinejoin="round"
+        />
+        {/* Nib slit & breather heart/dot */}
+        <line x1="3" y1="77" x2="11.5" y2="66.5" stroke="#451a03" strokeWidth="0.85" />
+        <circle cx="11.8" cy="66.2" r="1.3" fill="#451a03" />
+
+        {/* Gold Grip Collar */}
+        <polygon
+          points="10,60 18,68 23,63 15,55"
+          fill="url(#penGoldGrad)"
+          stroke="#92400e"
+          strokeWidth="0.7"
+        />
+
+        {/* Ivory & Sakura-Rose Barrel */}
+        <polygon
+          points="15,55 23,63 59,27 51,19"
+          fill="url(#penBarrelGrad)"
+          stroke="#fb7185"
+          strokeWidth="0.9"
+        />
+        {/* Gloss highlight stripe along barrel */}
+        <line
+          x1="19"
+          y1="56"
+          x2="53"
+          y2="22"
+          stroke="rgba(255,255,255,0.85)"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+        />
+
+        {/* Decorative Twin Gold Rings */}
+        <polygon
+          points="27,43 35,51 37.5,48.5 29.5,40.5"
+          fill="url(#penGoldGrad)"
+          stroke="#92400e"
+          strokeWidth="0.5"
+        />
+        <polygon
+          points="48,22 56,30 59,27 51,19"
+          fill="url(#penGoldGrad)"
+          stroke="#92400e"
+          strokeWidth="0.6"
+        />
+
+        {/* Crown Finial Jewel */}
+        <polygon
+          points="51,19 59,27 66,18 60,12"
+          fill="url(#penGoldGrad)"
+          stroke="#92400e"
+          strokeWidth="0.7"
+        />
+        <circle cx="62" cy="16" r="2.2" fill="#fda4af" stroke="#fff" strokeWidth="0.6" />
+      </g>
+    </svg>
+  )
+}
+
 /* ══════════════════════════════════════════════════════════════════════════
    SINGLE INTERACTIVE 3D ENVELOPE POCKET (STAYS ANCHORED BELOW THE SHEET)
 ══════════════════════════════════════════════════════════════════════════ */
@@ -723,7 +824,8 @@ function ParchmentWritingSheet({
                 style={{
                   display: 'inline-block',
                   whiteSpace: 'nowrap',
-                  
+                  clipPath: 'inset(-4px 100% -4px -4px)',
+                  willChange: 'clip-path',
                   fontFamily: "'Dancing Script', cursive",
                   color: theme.inkColor,
                   fontWeight: 700,
@@ -738,7 +840,35 @@ function ParchmentWritingSheet({
           )
         })}
 
-        
+        {/* Floating Royal Gold-Nib Fountain Pen Positioned Directly at Nib Tip */}
+        <AnimatePresence>
+          {penActive && (
+            <motion.div
+              key="active-pen"
+              initial={{ opacity: 0, scale: 0.75 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, y: -16, scale: 0.85 }}
+              transition={{ duration: 0.2 }}
+              style={{
+                position: 'absolute',
+                left: 0,
+                top: 0,
+                x: penX,
+                y: penY,
+                rotate: penRotate,
+                // Offset by scaled (3, 77) inside the 74x74 SVG so nib touches (penX, penY)
+                marginLeft: '-3px',
+                marginTop: '-71px',
+                transformOrigin: '3px 71px',
+                backdropFilter: 'blur(12px)',
+                pointerEvents: 'none',
+                zIndex: 10,
+              }}
+            >
+              <RoyalFountainPen />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
       </motion.div>
     </motion.div>
