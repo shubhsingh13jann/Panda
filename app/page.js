@@ -701,7 +701,7 @@ export default function BirthdayPage() {
             <div className="cake-header">
               <p className="cake-eyebrow">👑 A Royal Celebration for My Beautiful Panda Gg🐼❤️🥰 👑</p>
               <h2 className="cake-title">Make a Wish, Gg!</h2>
-              <p className="cake-sub">Phoonk maar ke apni wish maango Gg🐼 🌟✨</p>
+              <p className="cake-sub">Phoonk maar ke apni wish maango Gg🐼❤️🥰 🌟✨</p>
             </div>
 
             <div className="cake-split-grid">
@@ -739,8 +739,8 @@ export default function BirthdayPage() {
                     <p className="wish-granted-text">
                       <span className="wish-granted-emoji" aria-hidden="true">🌟 </span>
                       <span className="wish-granted-glow">Gg</span>
-                      <span className="wish-granted-emoji" aria-hidden="true">🐼</span>
-                      <span className="wish-granted-glow"> ki har dua aur wish zaroor poori hogi!</span>
+                      <span className="wish-granted-emoji" aria-hidden="true">🐼🥰❤️</span>
+                      <span className="wish-granted-glow"> ki saari wishes zaroor poori hogi!</span>
                       <span className="wish-granted-emoji" aria-hidden="true"> 🌟</span>
                     </p>
                     <p className="wish-granted-sub">Ek khaas Panda surprise aapke liye aage hai…</p>
