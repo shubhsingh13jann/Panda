@@ -1080,3 +1080,10 @@
     margin-top: 4px;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .gift-gold-bokeh,
+  .gift-mini-present {
+    animation: none;
+  }
+}
