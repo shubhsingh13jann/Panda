@@ -3,19 +3,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 const MOOD_DEFAULT_LINES = {
-  idle: 'Namaste Gg🥰🐼❤️! Meri tummy pe tap ya rub karo na 🐼✨',
-  blush: 'Hehe! Pet pe touch mat karo, sharm aati hai! 🙈💕',
-  cheek: 'Aww! Itne pyaar se gaal mat kheencho didi! 😘🌸',
-  laugh: 'AHAHAHA bas karo didi!! Bahut gudgudi ho rahi hai!! 😂🐼',
+  idle: 'Gg🥰🐼❤️! Meri tummy pe tap ya rub karo na 🐼✨',
+  blush: 'Hehe! Pet pe touch mat karo Gg🥰🐼❤️, sharm aati hai! 🙈💕',
+  cheek: 'Aww! Itne pyaar se gaal mat kheencho Gg🐼🥰❤️! 😘🌸',
+  laugh: 'AHAHAHA Gg🐼🥰❤️!! Bahut gudgudi ho rahi hai!! 😂🐼',
   pat: 'Sabse best My Cutie Gg🐼🥰❤️ award! 👑💛',
-  nose: 'Achoo!! Hehe cute nose boop! 🤧✨',
+  nose: 'Areyyy! Ye kya kar rahi ho Gg🐼🥰❤️? Gudgudi ho rahi hai! Hehehe! 🤭',
   munch: 'Yummy!! Sabse pyari Badi Behen ka special treat! 😋🧁',
 }
 
 const LAUGH_LINES = [
-  'AHAHAHA bas karo didi!! Bahut gudgudi ho rahi hai!! 😂🐼',
+  'AHAHAHA Gg🐼🥰❤️!! Bahut gudgudi ho rahi hai!! 😂🐼',
   'Hihihihi ruk jaooo! Pet me gudgudi ho rahi hai!! 🤣💖',
-  'AHAHAHA talking panda ko itna mat hasao!! 😂✨',
+  'AHAHAHA Gg🐼🥰❤️!! 😂✨',
 ]
 
 export default function HeroPandaCompanion({ soundEnabled = true, treatSignal = null }) {
