@@ -113,7 +113,7 @@ function RoyalFountainPen() {
       <circle cx="3" cy="77" r="1.5" fill="#fffbeb" />
 
       {/* Pen slanted naturally down-left from top-right like a hand writing */}
-      <g transform="translate(3, 77) rotate(-42) translate(-3, -77)">
+      <g transform="translate(3, 77) rotate(8) translate(-3, -77)">
         {/* Shimmering Gold Beveled Nib */}
         <path
           d="M 3 77 L 10 60 L 14 64 L 18 68 Z"
