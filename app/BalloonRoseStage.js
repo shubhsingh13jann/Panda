@@ -1084,23 +1084,42 @@ export default function BalloonRoseStage({ onComplete }) {
 
   // Stage: 'balloons' -> 'puzzle' -> 'shayari' -> 'lotus'
   const [stage, setStage] = useState('balloons')
-  const [showInfo, setShowInfo] = useState(false)
+  const [showInfo, setShowInfo] = useState(true)
   const infoDockRef = useRef(null)
+  const autoHideTimerRef = useRef(null)
+
+  const clearAutoHideTimer = useCallback(() => {
+    if (autoHideTimerRef.current) {
+      clearTimeout(autoHideTimerRef.current)
+      autoHideTimerRef.current = null
+    }
+  }, [])
+
+  // Auto-show the guide briefly on stage mount, then tuck it into the `i` button
+  useEffect(() => {
+    autoHideTimerRef.current = setTimeout(() => {
+      setShowInfo(false)
+      autoHideTimerRef.current = null
+    }, 4800)
+    return clearAutoHideTimer
+  }, [clearAutoHideTimer])
 
   useEffect(() => {
     if (stage !== 'balloons') {
+      clearAutoHideTimer()
       setShowInfo(false)
       return
     }
     if (!showInfo) return
     const handleOutsideTap = (e) => {
       if (infoDockRef.current && !infoDockRef.current.contains(e.target)) {
+        clearAutoHideTimer()
         setShowInfo(false)
       }
     }
     document.addEventListener('pointerdown', handleOutsideTap)
     return () => document.removeEventListener('pointerdown', handleOutsideTap)
-  }, [stage, showInfo])
+  }, [stage, showInfo, clearAutoHideTimer])
 
   const audioCtxRef = useRef(null)
   const rawAudioRef = useRef({})
@@ -1559,6 +1578,7 @@ export default function BalloonRoseStage({ onComplete }) {
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.9 }}
                     onClick={() => {
+                      clearAutoHideTimer()
                       setShowInfo(false)
                     }}
                     style={{
@@ -1714,6 +1734,7 @@ export default function BalloonRoseStage({ onComplete }) {
               whileHover={{ scale: 1.09, y: -1 }}
               whileTap={{ scale: 0.92 }}
               onClick={() => {
+                clearAutoHideTimer()
                 setShowInfo((prev) => !prev)
               }}
               style={{
