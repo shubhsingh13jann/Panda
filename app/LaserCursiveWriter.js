@@ -91,10 +91,12 @@ export default function LaserCursiveWriter({ started = false }) {
         const cols = new Array(cssW).fill(null)
         let firstInkX = cssW - 1
         let lastInkX = 0
+        let lastCoreInkX = 0
 
         for (let x = 0; x < cssW; x++) {
           let sumY = 0
           let hits = 0
+          let coreHits = 0
           const yMin = Math.max(0, Math.round(centerY - fontSize * 0.85))
           const yMax = Math.min(cssH - 1, Math.round(centerY + fontSize * 0.85))
           for (let y = yMin; y <= yMax; y++) {
@@ -102,12 +104,16 @@ export default function LaserCursiveWriter({ started = false }) {
             if (alpha > 95) {
               sumY += y
               hits++
+              if (alpha > 205) coreHits++
             }
           }
           if (hits > 0) {
             cols[x] = sumY / hits
             if (x < firstInkX) firstInkX = x
             if (x > lastInkX) lastInkX = x
+          }
+          if (coreHits > 0 && x > lastCoreInkX) {
+            lastCoreInkX = x
           }
         }
 
@@ -117,6 +123,7 @@ export default function LaserCursiveWriter({ started = false }) {
           bounds: {
             startX: Math.max(8, firstInkX - 4),
             endX: Math.min(cssW - 8, lastInkX + 6),
+            coreEndX: lastCoreInkX || lastInkX,
             defaultY: centerY,
           },
         }
@@ -135,7 +142,7 @@ export default function LaserCursiveWriter({ started = false }) {
       line2Cols = l2.cols
       line2Bounds = l2.bounds
 
-      const leftPct = Math.min(82, Math.max(54, ((l2.bounds.endX + 8) / cssW) * 100))
+      const leftPct = Math.min(82, Math.max(50, ((l2.bounds.coreEndX + 2) / cssW) * 100))
       setEmojiAnchor({ left: `${leftPct.toFixed(1)}%`, top: '72%' })
     }
 
