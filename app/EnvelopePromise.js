@@ -112,6 +112,10 @@ function SealSparkleBurst({ active }) {
   )
 }
 
+/**
+ * Interactive Panda Promise Envelope gate with golden paw seal, rising letter sheet,
+ * and floating sparkle hearts before opening the main birthday stages.
+ */
 export default function EnvelopePromise({ openingEnvelope, onPromise }) {
   const [lidOpen, setLidOpen] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
@@ -350,6 +354,7 @@ export default function EnvelopePromise({ openingEnvelope, onPromise }) {
               whileHover={{ scale: 1.06, boxShadow: '0 16px 40px rgba(16,185,129,0.55)' }}
               whileTap={{ scale: 0.95 }}
               onClick={onPromise}
+              aria-label="Promise to keep smiling and open Gg's birthday surprise"
               style={{
                 padding: 'clamp(0.8rem, 2vw, 1.1rem) clamp(1.8rem, 4vw, 2.6rem)',
                 borderRadius: '999px',
