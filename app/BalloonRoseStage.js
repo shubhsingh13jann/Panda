@@ -1225,6 +1225,56 @@ export default function BalloonRoseStage({ onComplete }) {
     }
   }, [])
 
+  /** Soft paper-slide rustle & subtle crystal chime on envelope open/close. */
+  const playEnvelopeRustle = useCallback(
+    (mode) => {
+      const ctx = unlockAudioCtx()
+      if (!ctx) return
+      try {
+        const now = ctx.currentTime
+        // Gentle filtered paper slide noise (~130ms)
+        const len = Math.floor(ctx.sampleRate * 0.13)
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate)
+        const ch = buf.getChannelData(0)
+        for (let i = 0; i < len; i++) {
+          const env = Math.sin((i / len) * Math.PI)
+          ch[i] = (Math.random() * 2 - 1) * env * 0.25
+        }
+        const src = ctx.createBufferSource()
+        src.buffer = buf
+        const bp = ctx.createBiquadFilter()
+        bp.type = 'bandpass'
+        bp.frequency.setValueAtTime(mode === 'open' ? 1900 : 1200, now)
+        bp.Q.setValueAtTime(1.4, now)
+        const gain = ctx.createGain()
+        gain.gain.setValueAtTime(0.18, now)
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13)
+        src.connect(bp)
+        bp.connect(gain)
+        gain.connect(ctx.destination)
+        src.start(now)
+
+        // Delicate bell sparkle when opening
+        if (mode === 'open') {
+          const osc = ctx.createOscillator()
+          const og = ctx.createGain()
+          osc.type = 'triangle'
+          osc.frequency.setValueAtTime(880, now + 0.06)
+          osc.frequency.exponentialRampToValueAtTime(1318.5, now + 0.24)
+          og.gain.setValueAtTime(0.05, now + 0.06)
+          og.gain.exponentialRampToValueAtTime(0.0001, now + 0.28)
+          osc.connect(og)
+          og.connect(ctx.destination)
+          osc.start(now + 0.06)
+          osc.stop(now + 0.3)
+        }
+      } catch {
+        // Optional ambient SFX
+      }
+    },
+    [unlockAudioCtx]
+  )
+
   const basketX = sw / 2
   const basketY = sh * 0.61
   const basketAnchorX = basketX
