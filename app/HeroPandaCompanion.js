@@ -18,6 +18,10 @@ const LAUGH_LINES = [
   'AHAHAHA Gg🐼🥰❤️!! 😂✨',
 ]
 
+/**
+ * Interactive Hero Panda companion with eye tracking, belly-rub giggle reactions,
+ * multi-bite pastry/cake munching, and optional Web Audio sound effects.
+ */
 export default function HeroPandaCompanion({ soundEnabled = true, treatSignal = null }) {
   const [mood, setMood] = useState('idle')
   const [speech, setSpeech] = useState(MOOD_DEFAULT_LINES.idle)
@@ -137,6 +141,9 @@ export default function HeroPandaCompanion({ soundEnabled = true, treatSignal = 
     return () => {
       if (resetTimerRef.current) clearTimeout(resetTimerRef.current)
       clearEatSequence()
+      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+        audioCtxRef.current.close().catch(() => {})
+      }
     }
   }, [clearEatSequence])
 
