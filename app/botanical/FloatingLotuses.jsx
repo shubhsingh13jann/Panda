@@ -196,13 +196,104 @@ function FloatingWaterLily({ cx = 700, cy = 680, bloom = 1.0, onInspect }) {
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   ☁️ REALISTIC PAINTERLY CUMULUS CLOUDS (PARALLAX & SLOW DRIFT)
-   - Multi-tiered volumetric billowing cumulus lobes
-   - Sun-lit silver highlight crests & atmospheric ambient underbelly
-   - Gentle, realistic slow drifting across the mountain valley
-   - Seamless wrap-around cycling across 1600px canvas
-   - Sunset warm peach & nocturnal silver-blue color morphing
+   🌿 REALISTIC NOTCHED LILY PAD (WITH V-SINUS CLEFT, VEINS & DEWDROP)
+   - True 20° water perspective ellipse with authentic V-shaped sinus cleft
+   - Subtle organic bronze-green outer margin, radiating palmate veins & water shadow
 ══════════════════════════════════════════════════════════════════ */
+function RealisticLilyPad({ cx, cy, rx, ry, notchSide = 'right', hasDew = true }) {
+  const dir = notchSide === 'left' ? -1 : 1
+  const notchOuterY1 = -ry * 0.24
+  const notchOuterY2 = ry * 0.24
+  const notchEdgeX = dir * rx * 0.96
+  const notchApexX = dir * rx * 0.22
+
+  const padPath = [
+    `M ${notchApexX} 0`,
+    `L ${notchEdgeX} ${notchOuterY1}`,
+    `C ${dir * rx * 0.85} ${-ry * 0.78}, ${dir * rx * 0.35} ${-ry}, 0 ${-ry}`,
+    `C ${-dir * rx * 0.62} ${-ry}, ${-dir * rx} ${-ry * 0.52}, ${-dir * rx} 0`,
+    `C ${-dir * rx} ${ry * 0.55}, ${-dir * rx * 0.6} ${ry}, 0 ${ry}`,
+    `C ${dir * rx * 0.38} ${ry}, ${dir * rx * 0.86} ${ry * 0.78}, ${notchEdgeX} ${notchOuterY2}`,
+    `Z`,
+  ].join(' ')
+
+  const veins = [
+    { x2: -dir * rx * 0.82, y2: 0 },
+    { x2: -dir * rx * 0.62, y2: -ry * 0.58 },
+    { x2: -dir * rx * 0.62, y2: ry * 0.58 },
+    { x2: 0, y2: -ry * 0.78 },
+    { x2: 0, y2: ry * 0.78 },
+    { x2: dir * rx * 0.52, y2: -ry * 0.64 },
+    { x2: dir * rx * 0.52, y2: ry * 0.64 },
+  ]
+
+  return (
+    <g transform={`translate(${cx}, ${cy})`}>
+      {/* Soft water meniscus ring */}
+      <ellipse
+        cx="0"
+        cy="1"
+        rx={rx + 5}
+        ry={ry + 2.6}
+        fill="none"
+        stroke="#38bdf8"
+        strokeWidth="0.85"
+        opacity="0.22"
+      />
+      {/* Cast shadow beneath lily pad on dark water */}
+      <ellipse
+        cx={dir * -1.5}
+        cy="2.8"
+        rx={rx * 0.98}
+        ry={ry * 0.96}
+        fill="#020b14"
+        opacity="0.52"
+      />
+
+      {/* Main notched lily pad leaf */}
+      <path
+        d={padPath}
+        fill="url(#lilyPadGrad)"
+        stroke="#4d3b27"
+        strokeWidth="1.25"
+        strokeLinejoin="round"
+      />
+      {/* Delicate sunlit upper rim lip */}
+      <path
+        d={padPath}
+        fill="none"
+        stroke="#6ee7b7"
+        strokeWidth="0.55"
+        opacity="0.28"
+      />
+
+      {/* Radiating botanical leaf veins */}
+      {veins.map((v, idx) => (
+        <path
+          key={`vein-${idx}`}
+          d={`M 0 0 Q ${v.x2 * 0.5} ${v.y2 * 0.65}, ${v.x2} ${v.y2}`}
+          fill="none"
+          stroke="#52b788"
+          strokeWidth="0.7"
+          strokeLinecap="round"
+          opacity="0.38"
+        />
+      ))}
+
+      {/* Central petiole attachment dimple */}
+      <ellipse cx="0" cy="0" rx="2.6" ry="1.1" fill="#132a1c" opacity="0.65" />
+
+      {/* Natural glistening water droplet on pad */}
+      {hasDew && (
+        <g transform={`translate(${-dir * rx * 0.28}, ${-ry * 0.16})`}>
+          <ellipse cx="0.6" cy="0.9" rx="2.4" ry="1.2" fill="#04120c" opacity="0.55" />
+          <ellipse cx="0" cy="0" rx="2.1" ry="1.15" fill="#e0f2fe" opacity="0.72" />
+          <circle cx="-0.6" cy="-0.35" r="0.6" fill="#ffffff" opacity="0.95" />
+        </g>
+      )}
+    </g>
+  )
+}
 
 
 function FloatingLotuses({ bloom = 1.0, isNight, onInspect }) {
@@ -210,28 +301,20 @@ function FloatingLotuses({ bloom = 1.0, isNight, onInspect }) {
   const handleInspect = onInspect
   return (
     <g id="floating-aquatic-lotuses">
-        {/* ── 15. FLOATING LILY PADS (ORGANIC PELTATE LEAVES RESTING FLAT ON WATER) ── */}
-        {[
-          { cx: 640, cy: 660, rx: 36, ry: 10 },
-          { cx: 700, cy: 685, rx: 42, ry: 12 },
-          { cx: 900, cy: 655, rx: 38, ry: 11 },
-          { cx: 960, cy: 678, rx: 44, ry: 13 },
-          { cx: 1040, cy: 695, rx: 34, ry: 9.5 },
-          { cx: 570, cy: 680, rx: 30, ry: 9 },
-          { cx: 830, cy: 700, rx: 46, ry: 13.5 },
-        ].map((pad, idx) => (
-          <g key={`pad-${idx}`}>
-            <ellipse cx={pad.cx} cy={pad.cy} rx={pad.rx + 6} ry={pad.ry + 3} fill="none" stroke="#38bdf8" strokeWidth="1" opacity="0.3" />
-            <ellipse cx={pad.cx} cy={pad.cy} rx={pad.rx} ry={pad.ry} fill="url(#lilyPadGrad)" stroke="#143e2b" strokeWidth="1.2" />
-            <line x1={pad.cx} y1={pad.cy} x2={pad.cx - pad.rx * 0.6} y2={pad.cy - pad.ry * 0.4} stroke="#40916c" strokeWidth="0.8" opacity="0.5" />
-            <line x1={pad.cx} y1={pad.cy} x2={pad.cx + pad.rx * 0.6} y2={pad.cy - pad.ry * 0.3} stroke="#40916c" strokeWidth="0.8" opacity="0.5" />
-            <circle cx={pad.cx + 8} cy={pad.cy - 2} r="2.4" fill="#ffffff" opacity="0.88" />
-          </g>
-        ))}
+        {/* ── 15. FLOATING LILY PADS (ORGANIC NOTCHED LEAVES IN PERSPECTIVE) ── */}
+        <RealisticLilyPad cx={636} cy={658} rx={36} ry={10.5} notchSide="right" hasDew={true} />
+        <RealisticLilyPad cx={898} cy={656} rx={38} ry={11} notchSide="right" hasDew={true} />
+
+        <RealisticLilyPad cx={700} cy={692} rx={42} ry={12} notchSide="left" hasDew={false} />
+        <RealisticLilyPad cx={834} cy={704} rx={46} ry={13.5} notchSide="right" hasDew={false} />
+        <RealisticLilyPad cx={954} cy={688} rx={44} ry={12.8} notchSide="left" hasDew={false} />
+
+        <RealisticLilyPad cx={565} cy={682} rx={34} ry={10} notchSide="left" hasDew={false} />
+        <RealisticLilyPad cx={1042} cy={694} rx={35} ry={10.2} notchSide="right" hasDew={false} />
 
         {/* Floating Star Water Lilies on Pads (Bloom with Sun, Close into Cones at Night!) */}
-        <FloatingWaterLily cx={570} cy={678} bloom={bloomFactor} onInspect={handleInspect} />
-        <FloatingWaterLily cx={1040} cy={693} bloom={bloomFactor} onInspect={handleInspect} />
+        <FloatingWaterLily cx={565} cy={681} bloom={bloomFactor} onInspect={handleInspect} />
+        <FloatingWaterLily cx={1042} cy={693} bloom={bloomFactor} onInspect={handleInspect} />
 
         {/* ── 16. THE THREE SACRED LOTUSES (DYNAMIC ORGANIC BLOOMING ENGINE) ── */}
         {/* Left Sister Lotus (Awakens & Blooms from Bud into Radiant Blossom) */}
