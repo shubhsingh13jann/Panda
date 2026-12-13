@@ -242,12 +242,35 @@ function BotanicalDefs({ isNight = false, sunsetFactor = 0 }) {
         <stop offset="100%" stopColor="#b45309" />
       </radialGradient>
 
-      <radialGradient id="lilyPadGrad" cx="35%" cy="30%" r="65%">
-        <stop offset="0%" stopColor="#2d6a4f" />
-        <stop offset="45%" stopColor="#1b4332" />
-        <stop offset="75%" stopColor="#1b4332" />
-        <stop offset="100%" stopColor="#081c15" />
+      <radialGradient id="lilyPadGrad" cx="38%" cy="32%" r="65%">
+        <stop offset="0%" stopColor="#4d9068" />
+        <stop offset="35%" stopColor="#2d6a4f" />
+        <stop offset="72%" stopColor="#1b4332" />
+        <stop offset="92%" stopColor="#123023" />
+        <stop offset="100%" stopColor="#2a3322" />
       </radialGradient>
+
+      <linearGradient id="waterLilyPetalGrad" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stopColor="#fef3c7" />
+        <stop offset="18%" stopColor="#fffbeb" />
+        <stop offset="45%" stopColor="#ffffff" />
+        <stop offset="85%" stopColor="#f8fafc" />
+        <stop offset="100%" stopColor="#e2e8f0" />
+      </linearGradient>
+
+      <linearGradient id="waterLilyPetalBackGrad" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stopColor="#fde68a" />
+        <stop offset="22%" stopColor="#f8fafc" />
+        <stop offset="65%" stopColor="#e2e8f0" />
+        <stop offset="100%" stopColor="#cbd5e1" />
+      </linearGradient>
+
+      <linearGradient id="waterLilySepalGrad" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stopColor="#1e3a1e" />
+        <stop offset="50%" stopColor="#3f6212" />
+        <stop offset="88%" stopColor="#84a98c" />
+        <stop offset="100%" stopColor="#ecfccb" />
+      </linearGradient>
 
       {/* Red Deer Coat Gradient */}
       <linearGradient id="deerCoatGrad" x1="0" y1="0" x2="0" y2="1">
