@@ -183,21 +183,57 @@ function BotanicalDefs({ isNight = false, sunsetFactor = 0 }) {
         <stop offset="100%" stopColor="#14532d" />
       </linearGradient>
 
-      {/* Lotus Gradients (Reference 63b0c510.png: Pure White Base -> Pink/Magenta Tip) */}
-      <linearGradient id="lotusPetalGrad" x1="0" y1="1" x2="0" y2="0">
-        <stop offset="0%" stopColor="#ffffff" />
-        <stop offset="25%" stopColor="#ffffff" />
-        <stop offset="55%" stopColor="#fbcfe8" />
-        <stop offset="80%" stopColor="#f472b6" />
-        <stop offset="100%" stopColor="#ec4899" />
+      {/* Lotus Gradients (Botanical Realism: Creamy Ivory Base -> Translucent Rose -> Crimson Tip) */}
+      <linearGradient id="lotusPetalGrad" x1="0.15" y1="1" x2="0.85" y2="0">
+        <stop offset="0%" stopColor="#fffef5" />
+        <stop offset="22%" stopColor="#fff1f5" />
+        <stop offset="52%" stopColor="#fbcfe8" />
+        <stop offset="78%" stopColor="#f472b6" />
+        <stop offset="100%" stopColor="#db2777" />
+      </linearGradient>
+
+      <linearGradient id="lotusPetalMidGrad" x1="0.2" y1="1" x2="0.8" y2="0">
+        <stop offset="0%" stopColor="#fdf2f8" />
+        <stop offset="25%" stopColor="#fce7f3" />
+        <stop offset="58%" stopColor="#f9a8d4" />
+        <stop offset="84%" stopColor="#ec4899" />
+        <stop offset="100%" stopColor="#be185d" />
       </linearGradient>
 
       <linearGradient id="lotusPetalDeepGrad" x1="0" y1="1" x2="0" y2="0">
-        <stop offset="0%" stopColor="#ffffff" />
-        <stop offset="20%" stopColor="#ffffff" />
-        <stop offset="50%" stopColor="#f9a8d4" />
-        <stop offset="75%" stopColor="#ec4899" />
+        <stop offset="0%" stopColor="#f9a8d4" />
+        <stop offset="28%" stopColor="#f472b6" />
+        <stop offset="65%" stopColor="#db2777" />
+        <stop offset="100%" stopColor="#831843" />
+      </linearGradient>
+
+      <linearGradient id="lotusPetalOuterSepalGrad" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stopColor="#2f5233" />
+        <stop offset="35%" stopColor="#658c58" />
+        <stop offset="68%" stopColor="#e295b2" />
         <stop offset="100%" stopColor="#db2777" />
+      </linearGradient>
+
+      <linearGradient id="lotusStemGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stopColor="#092e1a" />
+        <stop offset="28%" stopColor="#166534" />
+        <stop offset="52%" stopColor="#4ade80" />
+        <stop offset="78%" stopColor="#15803d" />
+        <stop offset="100%" stopColor="#072112" />
+      </linearGradient>
+
+      <radialGradient id="lotusTorusTopGrad" cx="45%" cy="40%" r="58%">
+        <stop offset="0%" stopColor="#fef08a" />
+        <stop offset="52%" stopColor="#eab308" />
+        <stop offset="84%" stopColor="#a3a334" />
+        <stop offset="100%" stopColor="#65a30d" />
+      </radialGradient>
+
+      <linearGradient id="lotusTorusSideGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stopColor="#a16207" />
+        <stop offset="35%" stopColor="#facc15" />
+        <stop offset="75%" stopColor="#ca8a04" />
+        <stop offset="100%" stopColor="#713f12" />
       </linearGradient>
 
       <radialGradient id="lotusCarpelGrad" cx="45%" cy="40%" r="55%">
