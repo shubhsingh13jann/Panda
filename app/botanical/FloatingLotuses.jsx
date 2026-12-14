@@ -156,14 +156,56 @@ function RealisticBloomingLotus({
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   🌻 DYNAMIC HELIOTROPIC SUNFLOWER (NYCTINASTY & SOLAR TRACKING)
-   - Day: Flowerhead lifts, ray florets unfurl outward, tracks the sun!
-   - Night: Head nods down toward earth, petals fold inward into resting involucre!
+   🌼 PERSPECTIVE EUROPEAN WHITE WATER LILY (NYMPHAEA ALBA)
+   - True ~24° oblique water perspective matching the lily pads beneath!
+   - Outer olive-green sepals + multi-tiered pointed pearl-white star petals
+   - Rich 3D golden-yellow curving stamen crown & warm cream throat shadow
+   - Morphs smoothly into an ivory floating cone bud when bloom -> 0
 ══════════════════════════════════════════════════════════════════ */
-
-
 function FloatingWaterLily({ cx = 700, cy = 680, bloom = 1.0, onInspect }) {
-  const lilyRadius = 5 + 16 * bloom
+  const renderPetalWhorl = (count, angleOffset, len, width, perspectiveY, liftScale, fill, stroke) => {
+    return Array.from({ length: count }).map((_, idx) => {
+      const deg = (idx / count) * 360 + angleOffset
+      const rad = (deg * Math.PI) / 180
+      const dx = Math.cos(rad)
+      const dy = Math.sin(rad) * perspectiveY
+      const cupLift = (1 - bloom) * 16 + liftScale
+      const tipX = dx * len * (0.28 + 0.72 * bloom)
+      const tipY = dy * len * (0.28 + 0.72 * bloom) - cupLift
+
+      const px = -Math.sin(rad) * width
+      const py = Math.cos(rad) * width * perspectiveY
+
+      const ctrl1X = tipX * 0.42 + px
+      const ctrl1Y = tipY * 0.42 + py - cupLift * 0.25
+      const ctrl2X = tipX * 0.42 - px
+      const ctrl2Y = tipY * 0.42 - py - cupLift * 0.25
+
+      return (
+        <g key={`wl-${count}-${idx}`}>
+          <path
+            d={`M 0 0 Q ${ctrl1X} ${ctrl1Y}, ${tipX} ${tipY} Q ${ctrl2X} ${ctrl2Y}, 0 0 Z`}
+            fill={fill}
+            stroke={stroke}
+            strokeWidth="0.6"
+            strokeLinejoin="round"
+          />
+          <line
+            x1={tipX * 0.15}
+            y1={tipY * 0.15}
+            x2={tipX * 0.82}
+            y2={tipY * 0.82}
+            stroke="#cbd5e1"
+            strokeWidth="0.45"
+            opacity="0.45"
+          />
+        </g>
+      )
+    })
+  }
+
+  const stamenOpacity = Math.max(0, Math.min(1, (bloom - 0.2) / 0.45))
+
   return (
     <g
       transform={`translate(${cx}, ${cy})`}
@@ -171,26 +213,65 @@ function FloatingWaterLily({ cx = 700, cy = 680, bloom = 1.0, onInspect }) {
       onClick={() => onInspect('waterlily')}
       title="Tap to inspect Nymphaea alba (European White Water Lily)"
     >
-      {/* 10 Star Petals */}
-      {Array.from({ length: 10 }).map((_, idx) => {
-        const rot = (idx / 10) * 360
+      {/* Subtle contact shadow onto lily pad */}
+      <ellipse cx="0" cy="2" rx={14 + 12 * bloom} ry={4.5 + 3.5 * bloom} fill="#061a11" opacity="0.48" />
+
+      {/* 1. Outer 4 Olive-Green Calyx Sepals Resting Flat on Pad */}
+      {renderPetalWhorl(4, 28, 28, 6.2, 0.42, 0, 'url(#waterLilySepalGrad)', '#1e3a1e')}
+
+      {/* 2. Outer Splayed Star Petal Whorl (10 Pointed Creamy-White Petals) */}
+      {renderPetalWhorl(10, 18, 28, 5.4, 0.44, 1.5, 'url(#waterLilyPetalBackGrad)', '#cbd5e1')}
+
+      {/* 3. Middle Cupped Whorl (9 Luminous Pearl-White Petals) */}
+      {renderPetalWhorl(9, 0, 23.5, 4.8, 0.48, 5.5, 'url(#waterLilyPetalGrad)', '#cbd5e1')}
+
+      {/* 4. Rich 3D Golden-Yellow Inward-Curving Stamen Crown */}
+      <g opacity={stamenOpacity}>
+        <ellipse cx="0" cy="-2" rx="6.2" ry="3.0" fill="#d97706" />
+        {Array.from({ length: 16 }).map((_, idx) => {
+          const deg = (idx / 16) * 360
+          const rad = (deg * Math.PI) / 180
+          const sx = Math.cos(rad) * 4.5
+          const sy = Math.sin(rad) * 2.1 - 2
+          const tx = Math.cos(rad) * 7.8
+          const ty = Math.sin(rad) * 3.4 - 7.5
+          return (
+            <g key={`wl-stamen-${idx}`}>
+              <path
+                d={`M ${sx * 0.4} -2 Q ${sx} ${sy - 2}, ${tx} ${ty}`}
+                fill="none"
+                stroke="#f59e0b"
+                strokeWidth="0.9"
+                strokeLinecap="round"
+              />
+              <circle cx={tx} cy={ty} r="0.95" fill="#fef08a" />
+            </g>
+          )
+        })}
+        <ellipse cx="0" cy="-3.5" rx="3.4" ry="1.8" fill="#fef08a" stroke="#b45309" strokeWidth="0.5" />
+      </g>
+
+      {/* 5. Inner Front Cupping Petals (Overlapping Lower Front of Stamen Crown!) */}
+      {[15, 52, 90, 128, 165].map((deg, idx) => {
+        const rad = (deg * Math.PI) / 180
+        const len = 17.5
+        const cupLift = 8 + (1 - bloom) * 9
+        const tipX = Math.cos(rad) * len * (0.28 + 0.72 * bloom)
+        const tipY = Math.sin(rad) * len * 0.45 * (0.28 + 0.72 * bloom) - cupLift
+        const px = -Math.sin(rad) * 4.2
+        const py = Math.cos(rad) * 4.2 * 0.45
         return (
-          <ellipse
-            key={`lily-p-${idx}`}
-            cx={0}
-            cy={-lilyRadius * 0.65}
-            rx={3.5 + 3.5 * bloom}
-            ry={6 + 10 * bloom}
-            transform={`rotate(${rot})`}
-            fill="#ffffff"
-            stroke="#f472b6"
-            strokeWidth="0.8"
-            opacity={0.92}
+          <path
+            key={`wl-front-${idx}`}
+            d={`M 0 0 Q ${tipX * 0.45 + px} ${tipY * 0.45 + py - 2}, ${tipX} ${tipY} Q ${tipX * 0.45 - px} ${tipY * 0.45 - py - 2}, 0 0 Z`}
+            fill="url(#waterLilyPetalGrad)"
+            stroke="#cbd5e1"
+            strokeWidth="0.55"
+            strokeLinejoin="round"
+            opacity="0.96"
           />
         )
       })}
-      {/* Golden Center Anther Mound */}
-      <circle cx="0" cy="0" r={3 + 4 * bloom} fill="#f59e0b" stroke="#b45309" strokeWidth="0.8" />
     </g>
   )
 }
