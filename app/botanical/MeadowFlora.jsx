@@ -2,7 +2,7 @@
 
 import React, { useMemo } from 'react'
 
-function RealisticLeftMeadowHill({ isNight, sunsetFactor, directSunFactor }) {
+const RealisticLeftMeadowHill = React.memo(function RealisticLeftMeadowHill({ isNight, sunsetFactor, directSunFactor }) {
   // Realistic natural pebble clusters inside coves and around headland
   const shorelinePebbles = [
     // Bridge promontory base
@@ -108,7 +108,7 @@ function RealisticLeftMeadowHill({ isNight, sunsetFactor, directSunFactor }) {
       </g>
     </g>
   )
-}
+})
 
 /* ══════════════════════════════════════════════════════════════════
    🦌 REALISTIC RIGHT BOTANICAL MEADOW HILLSIDE & DEER PASTURE
@@ -256,67 +256,120 @@ function RealisticRightMeadowHill({ isNight, sunsetFactor, directSunFactor, sunP
 ══════════════════════════════════════════════════════════════════ */
 
 
-function RealisticSunflower({
+const RealisticSunflower = React.memo(function RealisticSunflower({
   x = 240,
   y = 600,
   h = 110,
   scale = 1.0,
-  sunflowerAngle = 0,
+  sunPos,
+  isNight = false,
+  sunflowerAngle: explicitAngle,
   bloom = 1.0,
   onInspect,
 }) {
-  // Flowerhead nods downward at night (nyctinastic drooping)
-  const currentAngle = sunflowerAngle * bloom + (1 - bloom) * 32
-  // Radial petal elongation from closed bud (0.35) to full open (1.0)
-  const petalFlare = 0.35 + 0.65 * bloom
+  // Real-time heliotropic solar angle pointing directly at active sun position
+  const trackedAngle = (() => {
+    if (typeof explicitAngle === 'number') return explicitAngle
+    if (!sunPos || typeof sunPos.x !== 'number' || typeof sunPos.y !== 'number') return 0
+    const dx = sunPos.x - x
+    const dy = sunPos.y - (y - h)
+    const rawAngle = Math.atan2(dx, -dy) * (180 / Math.PI)
+    return Math.max(-46, Math.min(46, rawAngle))
+  })()
+
+  // Flowerhead tracks the sun during the day and nods gently toward the valley when sleeping at night
+  const droopAngle = x > 800 ? -30 : 30
+  const currentAngle = trackedAngle * bloom + (1 - bloom) * droopAngle
+  const turnFactor = currentAngle / 46 // -1 (facing left) .. +1 (facing right)
+
+  // Clear opening & closing animation: folded bud -> full radiant sunburst
+  const outerLen = 17 + 21 * bloom
+  const outerWidth = 3.2 + 3.8 * bloom
+  const innerLen = 14 + 15 * bloom
+  const innerWidth = 2.6 + 2.4 * bloom
+  const discRadius = 11.5 + 4.5 * bloom
+  const headScaleX = 1.0 - Math.abs(turnFactor) * 0.22 // Subtle 2.5D perspective foreshortening when turned
+
+  // Upper stalk neck bends naturally along the flower's solar tracking direction
+  const headOffsetX = currentAngle * 0.78
+  const headOffsetY = -h + Math.abs(currentAngle) * 0.14
 
   return (
-    <g transform={`translate(${x}, ${y})`}>
+    <g transform={`translate(${x}, ${y})`} opacity={isNight ? 0.8 : 1}>
       {/* Root contact shadow & soil mound at base */}
-      <ellipse cx="0" cy="1" rx={12 * scale} ry={4 * scale} fill="#051c0e" opacity="0.45" filter="blur(1.5px)" />
-      <ellipse cx="0" cy="0" rx={7 * scale} ry={2.5 * scale} fill="#143820" opacity="0.6" />
-      <path d={`M ${-4 * scale} 0 L ${-7 * scale} ${-9 * scale} L ${-2 * scale} 0 Z`} fill="#15803d" />
-      <path d={`M ${2 * scale} 0 L ${6 * scale} ${-10 * scale} L ${4 * scale} 0 Z`} fill="#16a34a" />
-      {/* Organic Curved Stem */}
+      <ellipse cx="0" cy="1" rx={12 * scale} ry={4 * scale} fill="#051c0e" opacity="0.42" />
+      <ellipse cx="0" cy="0" rx={7 * scale} ry={2.5 * scale} fill={isNight ? '#0a2615' : '#143820'} opacity="0.6" />
+      <path d={`M ${-4 * scale} 0 L ${-7 * scale} ${-9 * scale} L ${-2 * scale} 0 Z`} fill={isNight ? '#0b2617' : '#15803d'} />
+      <path d={`M ${2 * scale} 0 L ${6 * scale} ${-10 * scale} L ${4 * scale} 0 Z`} fill={isNight ? '#0f3820' : '#16a34a'} />
+
+      {/* Organic Heliotropic Curved Stem */}
       <path
-        d={`M 0 0 Q ${currentAngle * 0.4} ${-h * 0.5} ${currentAngle * 0.68} ${-h}`}
+        d={`M 0 0 Q ${headOffsetX * 0.42} ${headOffsetY * 0.52} ${headOffsetX} ${headOffsetY}`}
         fill="none"
-        stroke="#15803d"
-        strokeWidth="5.5"
+        stroke={isNight ? '#0b2617' : '#15803d'}
+        strokeWidth={5.5 * (0.85 + 0.15 * scale)}
         strokeLinecap="round"
       />
-      {/* Large Cordate Leaves */}
+      {/* Sunlit stem edge highlight */}
       <path
-        d={`M 0 ${-h * 0.38} C -18 ${-h * 0.46}, -38 ${-h * 0.34}, -42 ${-h * 0.16} C -28 ${-h * 0.14}, -12 ${-h * 0.26}, 0 ${-h * 0.38} Z`}
-        fill="#16a34a"
+        d={`M -1 -2 Q ${headOffsetX * 0.42 - 1} ${headOffsetY * 0.52} ${headOffsetX - 0.8} ${headOffsetY + 2}`}
+        fill="none"
+        stroke={isNight ? '#15803d' : '#22c55e'}
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        opacity="0.45"
+      />
+
+      {/* Large Cordate Leaves Attached Along Curved Stem */}
+      <path
+        d={`M ${headOffsetX * 0.342} ${headOffsetY * 0.389} C ${headOffsetX * 0.342 - 18} ${headOffsetY * 0.389 - 9}, ${headOffsetX * 0.342 - 38} ${headOffsetY * 0.389 + 4}, ${headOffsetX * 0.342 - 42} ${headOffsetY * 0.389 + 24} C ${headOffsetX * 0.342 - 28} ${headOffsetY * 0.389 + 26}, ${headOffsetX * 0.342 - 12} ${headOffsetY * 0.389 + 13}, ${headOffsetX * 0.342} ${headOffsetY * 0.389} Z`}
+        fill={isNight ? '#0f3820' : '#16a34a'}
         stroke="#14532d"
         strokeWidth="1"
       />
       <path
-        d={`M 0 ${-h * 0.65} C 18 ${-h * 0.72}, 38 ${-h * 0.6}, 42 ${-h * 0.42} C 28 ${-h * 0.4}, 12 ${-h * 0.52}, 0 ${-h * 0.65} Z`}
-        fill="#15803d"
+        d={`M ${headOffsetX * 0.614} ${headOffsetY * 0.659} C ${headOffsetX * 0.614 + 18} ${headOffsetY * 0.659 - 8}, ${headOffsetX * 0.614 + 38} ${headOffsetY * 0.659 + 5}, ${headOffsetX * 0.614 + 42} ${headOffsetY * 0.659 + 25} C ${headOffsetX * 0.614 + 28} ${headOffsetY * 0.659 + 27}, ${headOffsetX * 0.614 + 12} ${headOffsetY * 0.659 + 14}, ${headOffsetX * 0.614} ${headOffsetY * 0.659} Z`}
+        fill={isNight ? '#0b2617' : '#15803d'}
         stroke="#14532d"
         strokeWidth="1"
       />
 
-      {/* Dynamic Rotating Flowerhead */}
+      {/* Dynamic Rotating & Opening/Closing 2.5D Flowerhead */}
       <g
-        transform={`translate(${currentAngle * 0.68}, ${-h}) rotate(${currentAngle}) scale(${scale})`}
+        transform={`translate(${headOffsetX}, ${headOffsetY}) rotate(${currentAngle}) scale(${scale * headScaleX}, ${scale})`}
         style={{ cursor: 'pointer' }}
-        onClick={() => onInspect('sunflower')}
+        onClick={() => onInspect?.('sunflower')}
         title="Tap to inspect Helianthus annuus (Sunflower)"
       >
-        {/* Outer Ring of 20 Golden Ray Florets */}
+        {/* Back Green Involucre Calyx Cup (Visible on opposite edge as head turns toward Sun & closes at night) */}
+        <g transform={`translate(${-turnFactor * 6}, 1) scale(${0.86 + 0.18 * (1 - bloom)})`}>
+          <circle cx="0" cy="0" r={17} fill="#14532d" stroke="#052e16" strokeWidth="1" />
+          {Array.from({ length: 12 }).map((_, bIdx) => {
+            const rot = (bIdx / 12) * 360
+            return (
+              <path
+                key={`sf-bract-${bIdx}`}
+                d="M -3.5 -10 L 0 -22 L 3.5 -10 Z"
+                transform={`rotate(${rot})`}
+                fill={isNight ? '#0f3820' : '#15803d'}
+                stroke="#052e16"
+                strokeWidth="0.6"
+              />
+            )
+          })}
+        </g>
+
+        {/* Outer Ring of 20 Golden Ray Florets (Unfurl outward with sunlight) */}
         {Array.from({ length: 20 }).map((_, pIdx) => {
           const rot = (pIdx / 20) * 360
           return (
             <path
               key={`sf-petal-${pIdx}`}
-              d={`M 0 0 C ${-6 * petalFlare} ${-12 * petalFlare}, ${-7 * petalFlare} ${-28 * petalFlare}, 0 ${-36 * petalFlare} C ${7 * petalFlare} ${-28 * petalFlare}, ${6 * petalFlare} ${-12 * petalFlare}, 0 0 Z`}
+              d={`M 0 0 C ${-outerWidth} ${-outerLen * 0.34}, ${-outerWidth * 1.15} ${-outerLen * 0.78}, 0 ${-outerLen} C ${outerWidth * 1.15} ${-outerLen * 0.78}, ${outerWidth} ${-outerLen * 0.34}, 0 0 Z`}
               transform={`rotate(${rot})`}
               fill="url(#sunflowerPetalGrad)"
               stroke="#b45309"
-              strokeWidth="0.8"
+              strokeWidth="0.7"
             />
           )
         })}
@@ -327,22 +380,24 @@ function RealisticSunflower({
           return (
             <path
               key={`sf-inpetal-${pIdx}`}
-              d={`M 0 0 C ${-4.5 * petalFlare} ${-10 * petalFlare}, ${-5 * petalFlare} ${-22 * petalFlare}, 0 ${-28 * petalFlare} C ${5 * petalFlare} ${-22 * petalFlare}, ${4.5 * petalFlare} ${-10 * petalFlare}, 0 0 Z`}
+              d={`M 0 0 C ${-innerWidth} ${-innerLen * 0.35}, ${-innerWidth * 1.1} ${-innerLen * 0.78}, 0 ${-innerLen} C ${innerWidth * 1.1} ${-innerLen * 0.78}, ${innerWidth} ${-innerLen * 0.35}, 0 0 Z`}
               transform={`rotate(${rot})`}
               fill="#fbbf24"
-              opacity="0.9"
+              opacity={0.75 + 0.2 * bloom}
             />
           )
         })}
 
-        {/* Central Fertile Disc Florets (Fibonacci Center) */}
-        <circle cx="0" cy="0" r={16} fill="url(#sunflowerDiscGrad)" stroke="#270e02" strokeWidth="1.5" />
-        <circle cx="0" cy="0" r={12} fill="none" stroke="#b45309" strokeWidth="1.2" strokeDasharray="2.5 2" />
-        <circle cx="0" cy="0" r={6} fill="none" stroke="#f59e0b" strokeWidth="1" strokeDasharray="1.5 1.5" />
+        {/* Central Fertile Disc Florets (Shifts subtly toward Sun in 2.5D parallax) */}
+        <g transform={`translate(${turnFactor * 3.2}, 0)`}>
+          <circle cx="0" cy="0" r={discRadius} fill="url(#sunflowerDiscGrad)" stroke="#270e02" strokeWidth="1.4" />
+          <circle cx="0" cy="0" r={discRadius * 0.75} fill="none" stroke="#b45309" strokeWidth="1.1" strokeDasharray="2.5 2" />
+          <circle cx="0" cy="0" r={discRadius * 0.38} fill="none" stroke="#f59e0b" strokeWidth="0.9" strokeDasharray="1.5 1.5" />
+        </g>
       </g>
     </g>
   )
-}
+})
 
 /* ══════════════════════════════════════════════════════════════════
    🌸 FLOATING STAR WATER LILY (NYMPHAEA ALBA)
@@ -798,7 +853,7 @@ function FeatheredMeadowGrass({ x, y, scale = 1, isNight }) {
    - Zero plain areas: Poppies, Lupines, Forget-Me-Nots, Daisies, Bluebells,
      Edelweiss, Buttercups, Clovers & Feathered Grasses!
 ══════════════════════════════════════════════════════════════════ */
-function AlpineMeadowFlora({ bloom = 1.0, isNight, onInspect }) {
+const AlpineMeadowFlora = React.memo(function AlpineMeadowFlora({ bloom = 1.0, isNight, onInspect }) {
   return (
     <g id="alpine-meadow-flora">
       {/* ─────────────────────────────────────────────────────────────
@@ -1067,7 +1122,7 @@ function AlpineMeadowFlora({ bloom = 1.0, isNight, onInspect }) {
       <ShorelineSedge x={1150} y={830} scale={0.90} isNight={isNight} mirror={true} />
     </g>
   )
-}
+})
 
 /* ══════════════════════════════════════════════════════════════════
    🐄 REALISTIC SWISS ALPINE COW & CALF (UPPER PASTURE SHELF)
@@ -1107,16 +1162,16 @@ function MeadowFlora({
 
       {/* Sunflowers firmly rooted on meadows */}
       <g id="sunflower-grove">
-        <RealisticSunflower x={1520} y={560} scale={0.66} sunPos={sunPos} isNight={isNight} onInspect={onInspect} />
-        <RealisticSunflower x={1620} y={550} scale={0.70} sunPos={sunPos} isNight={isNight} onInspect={onInspect} />
-        <RealisticSunflower x={1720} y={565} scale={0.68} sunPos={sunPos} isNight={isNight} onInspect={onInspect} />
-        <RealisticSunflower x={1580} y={640} scale={0.85} sunPos={sunPos} isNight={isNight} onInspect={onInspect} />
-        <RealisticSunflower x={1690} y={635} scale={0.88} sunPos={sunPos} isNight={isNight} onInspect={onInspect} />
-        <RealisticSunflower x={1780} y={660} scale={0.80} sunPos={sunPos} isNight={isNight} onInspect={onInspect} />
-        <RealisticSunflower x={1640} y={735} scale={1.00} sunPos={sunPos} isNight={isNight} onInspect={onInspect} />
-        <RealisticSunflower x={1770} y={745} scale={0.95} sunPos={sunPos} isNight={isNight} onInspect={onInspect} />
-        <RealisticSunflower x={380} y={710} scale={0.92} sunPos={sunPos} isNight={isNight} onInspect={onInspect} />
-        <RealisticSunflower x={290} y={735} scale={0.96} sunPos={sunPos} isNight={isNight} onInspect={onInspect} />
+        <RealisticSunflower x={1520} y={560} scale={0.66} sunPos={sunPos} bloom={bloom} isNight={isNight} onInspect={onInspect} />
+        <RealisticSunflower x={1620} y={550} scale={0.70} sunPos={sunPos} bloom={bloom} isNight={isNight} onInspect={onInspect} />
+        <RealisticSunflower x={1720} y={565} scale={0.68} sunPos={sunPos} bloom={bloom} isNight={isNight} onInspect={onInspect} />
+        <RealisticSunflower x={1580} y={640} scale={0.85} sunPos={sunPos} bloom={bloom} isNight={isNight} onInspect={onInspect} />
+        <RealisticSunflower x={1690} y={635} scale={0.88} sunPos={sunPos} bloom={bloom} isNight={isNight} onInspect={onInspect} />
+        <RealisticSunflower x={1780} y={660} scale={0.80} sunPos={sunPos} bloom={bloom} isNight={isNight} onInspect={onInspect} />
+        <RealisticSunflower x={1640} y={735} scale={1.00} sunPos={sunPos} bloom={bloom} isNight={isNight} onInspect={onInspect} />
+        <RealisticSunflower x={1770} y={745} scale={0.95} sunPos={sunPos} bloom={bloom} isNight={isNight} onInspect={onInspect} />
+        <RealisticSunflower x={380} y={710} scale={0.92} sunPos={sunPos} bloom={bloom} isNight={isNight} onInspect={onInspect} />
+        <RealisticSunflower x={290} y={735} scale={0.96} sunPos={sunPos} bloom={bloom} isNight={isNight} onInspect={onInspect} />
       </g>
 
       {/* Rich Alpine Meadow Wildflowers & Turf Grasses */}

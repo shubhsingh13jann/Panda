@@ -748,6 +748,7 @@ export default function BotanicalGardenStage({ sw, sh, onComplete }) {
           isNight={isNight}
           sunsetFactor={sunsetFactor}
           directSunFactor={directSunFactor}
+          sunPos={sunPos}
           bloom={bloom}
           onInspect={handleInspect}
         />
