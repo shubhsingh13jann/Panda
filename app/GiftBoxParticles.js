@@ -171,6 +171,37 @@ function DualLayerHeartParticles({ heartScale }) {
     []
   )
 
+  const { emojiPositions, emojiSettled, emojiAppear } = useMemo(() => {
+    const ePos = new Float32Array(EMOJI_BORDER_COUNT * 2)
+    const eSettled = new Uint8Array(EMOJI_BORDER_COUNT)
+    const eAppear = new Float32Array(EMOJI_BORDER_COUNT)
+    const spreadX = viewport.width / 2
+    const spreadY = viewport.height / 2
+
+    for (let j = 0; j < EMOJI_BORDER_COUNT; j++) {
+      const edge = j % 4
+      if (edge === 0) {
+        ePos[j * 2] = -spreadX
+        ePos[j * 2 + 1] = (Math.random() - 0.5) * spreadY * 2
+      } else if (edge === 1) {
+        ePos[j * 2] = spreadX
+        ePos[j * 2 + 1] = (Math.random() - 0.5) * spreadY * 2
+      } else if (edge === 2) {
+        ePos[j * 2] = (Math.random() - 0.5) * spreadX * 2
+        ePos[j * 2 + 1] = spreadY
+      } else {
+        ePos[j * 2] = (Math.random() - 0.5) * spreadX * 2
+        ePos[j * 2 + 1] = -spreadY
+      }
+    }
+
+    return {
+      emojiPositions: ePos,
+      emojiSettled: eSettled,
+      emojiAppear: eAppear,
+    }
+  }, [viewport.height, viewport.width])
+
   useFrame((state) => {
     if (!mesh.current || !glow.current) return
 
@@ -270,14 +301,22 @@ function DualLayerHeartParticles({ heartScale }) {
       emojiGroup.current.scale.setScalar(pulse)
     }
 
-    // Animate crisp floating outer border emojis (💕 🌸 🎋 ✨ 💖)
+    // Animate crisp floating outer border emojis (💕 🌸 🎋 ✨ 💖) in sync with heart reveal
     for (let j = 0; j < outerEmojiSeeds.length; j++) {
       const sprite = emojiSpritesRef.current[j]
       if (!sprite) continue
       const seed = outerEmojiSeeds[j]
 
       const tNorm = seed.t / (Math.PI * 2)
-      const reveal = Math.max(0, Math.min(1, (progress * 1.18 - tNorm * 0.85) / 0.25))
+      if (tNorm > progress) {
+        emojiAppear[j] = 0
+        sprite.position.set(emojiPositions[j * 2], emojiPositions[j * 2 + 1], 0.15)
+        sprite.scale.set(0.0001, 0.0001, 1)
+        if (sprite.material) {
+          sprite.material.opacity = 0
+        }
+        continue
+      }
 
       const driftX = Math.sin(time * seed.driftSpeed + seed.phase) * effectiveScale * 0.28
       const driftY = Math.cos(time * (seed.driftSpeed * 0.85) + seed.phase) * effectiveScale * 0.32
@@ -285,14 +324,35 @@ function DualLayerHeartParticles({ heartScale }) {
       const bobScale = borderFit + Math.sin(time * 1.4 + seed.phase) * 0.016
 
       const outerPt = getHeartPoint(seed.t, effectiveScale * bobScale, yOffset)
-      sprite.position.set(outerPt.x + driftX, outerPt.y + driftY, 0.15)
+      const targetX = outerPt.x + driftX
+      const targetY = outerPt.y + driftY
+
+      if (!emojiSettled[j]) {
+        emojiPositions[j * 2] += (targetX - emojiPositions[j * 2]) * 0.095
+        emojiPositions[j * 2 + 1] += (targetY - emojiPositions[j * 2 + 1]) * 0.095
+        if (progress >= 1) {
+          const dx = targetX - emojiPositions[j * 2]
+          const dy = targetY - emojiPositions[j * 2 + 1]
+          if (dx * dx + dy * dy < 0.0004) {
+            emojiSettled[j] = 1
+          }
+        }
+      } else {
+        emojiPositions[j * 2] = targetX
+        emojiPositions[j * 2 + 1] = targetY
+      }
+
+      sprite.position.set(emojiPositions[j * 2], emojiPositions[j * 2 + 1], 0.15)
+
+      emojiAppear[j] = Math.min(1, emojiAppear[j] + 0.08)
+      const flyEase = 1 - Math.pow(1 - emojiAppear[j], 3)
 
       const twinkle = 0.88 + 0.12 * Math.sin(time * 2.4 + seed.phase)
       const baseEmojiSize = isPortraitMobile ? Math.max(0.22, effectiveScale * 2.15) : Math.max(0.26, effectiveScale * 1.48)
-      const size = baseEmojiSize * seed.baseScale * reveal * (0.95 + 0.08 * twinkle)
+      const size = baseEmojiSize * seed.baseScale * flyEase * (0.95 + 0.08 * twinkle)
       sprite.scale.set(size, size, 1)
       if (sprite.material) {
-        sprite.material.opacity = reveal * twinkle
+        sprite.material.opacity = flyEase * twinkle
         sprite.material.rotation = Math.sin(time * 1.2 + seed.phase) * 0.15
       }
     }
