@@ -349,7 +349,7 @@ export default function BearGiftStage({ open, burstKey, onOpen }) {
 
   return (
     <section className="bear-gift-root" style={{ background: 'radial-gradient(circle at 50% 40%, #064e3b 0%, #022c22 75%, #011611 100%)' }}>
-      <GiftBoxParticles heartScale={0.22} />
+      <GiftBoxParticles heartScale={0.30} />
 
       {ambient.map((item) => (
         <span
