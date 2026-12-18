@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import BearGiftStage from './BearGiftStage'
 import BalloonRoseStage from './BalloonRoseStage'
 import PandaCakeScene from './PandaCakeScene'
+import SanctuaryPond from './SanctuaryPond'
+import MemoriesGallery from './MemoriesGallery'
 import { CAKE_SPARKLES } from './cakeSparkles'
 
 const EnvelopePromise = dynamic(() => import('./EnvelopePromise'), { ssr: false })
@@ -119,18 +121,18 @@ function TinyFlower({ color = '#10b981', size = 36 }) {
   )
 }
 
-function AmbientFloatingHearts({ count = 14, zIndex = 1, fixed = false }) {
+function AmbientFloatingHearts({ count = 12, zIndex = 1, fixed = false }) {
   const hearts = useMemo(
     () =>
       Array.from({ length: count }, (_, index) => ({
         id: index,
         left: Math.random() * 100,
         bottom: -10 - Math.random() * 10,
-        size: 14 + Math.random() * 22,
+        size: 13 + Math.random() * 16,
         delay: Math.random() * 8,
-        duration: 7 + Math.random() * 6,
-        opacity: 0.35 + Math.random() * 0.35,
-        icon: index % 3 === 0 ? '💚' : index % 3 === 1 ? '🎋' : '🌸',
+        duration: 8 + Math.random() * 6,
+        opacity: 0.28 + Math.random() * 0.3,
+        icon: index % 4 === 0 ? '✨' : index % 4 === 1 ? '🌸' : index % 4 === 2 ? '💛' : '💖',
       })),
     [count]
   )
@@ -170,68 +172,87 @@ function AmbientFloatingHearts({ count = 14, zIndex = 1, fixed = false }) {
    DATA (CUSTOMIZED FOR BADI SISTER / Gg🐼)
 ══════════════════════════════════════════════ */
 
-const WISHES = [
-  {
-    icon: '🎋',
-    title: 'Sukoon & Endless Joy',
-    text: 'Aapka har din utni hi shanti aur khushi se bhara rahe jitna sukoon aapke paas baith ke baat karne me milta hai... Hamesha aise hi muskurati rehna Gg🐼 🥰💚',
-    delay: '0s',
-  },
-  {
-    icon: '✨',
-    title: 'A Fearless & Golden Future',
-    text: 'Aapki mehnat, aapki samajh aur aapka hosla sabse alag hai. Zindagi ka sabse khoobsurat safar abhi samne hai — aur aapka chhota bhai hamesha aapke saath khada hai 🥹💛✨',
-    delay: '0.5s',
-  },
-  {
-    icon: '🐼',
-    title: 'Panda Comfort & Love',
-    text: 'Hamari pyari Gg🐼 ji — chahe kitni bhi badi ho jao, hamari sabse caring aur pyari badi behen aap hi ho. Bas apna khayal rakha karo aur bilkul stress mat liya karo 🥹❤️',
-    delay: '1s',
-  },
-  {
-    icon: '🌸',
-    title: 'Unbreakable Bond',
-    text: 'Kitni bhi ladayi ho jaye, kitni bhi baatein ho jayein, par jab bhai ko koi baat share karni hoti hai toh sabse pehle aapka hi naam aata hai dimaag me. Love you so much Badi Sis 💚🌸',
-    delay: '1.5s',
-  },
-  {
-    icon: '🌟',
-    title: 'Dream Without Limits',
-    text: 'Aapne jo bhi sapne dekhe hain, woh sab poore honge. Bhai ko aapki qabiliyat pe poora bharosa hai — aap jo chahein woh haasil kar sakti hain! 🌟🔥',
-    delay: '2s',
-  },
-  {
-    icon: '🎂',
-    title: 'Sweet & Beautiful Life',
-    text: 'Zindagi itni meethi aur sukoon bhari ho aapki, jitna pyara aapka dil hai. May this year bring you all the respect, happiness and success in the world! 🎂🎋✨',
-    delay: '2.5s',
-  },
+const CHAPTERS = [
+  { id: 'top', label: 'Intro' },
+  { id: 'garden', label: 'Pond' },
+  { id: 'wishes', label: 'Wishes' },
+  { id: 'memories', label: 'Gallery' },
+  { id: 'letter', label: 'Letter' },
+  { id: 'celebrate', label: 'Finale' },
 ]
 
-const GARDEN_FLOWERS = [
-  { color: '#10b981', centerColor: '#ffd700', width: 150, stemH: 60 },
-  { color: '#34d399', centerColor: '#fde68a', width: 130, stemH: 48 },
-  { color: '#059669', centerColor: '#fff',    width: 160, stemH: 72 },
-  { color: '#14b8a6', centerColor: '#ffd700', width: 140, stemH: 56 },
-  { color: '#6ee7b7', centerColor: '#fff3a0', width: 120, stemH: 44 },
+const WISHES = [
+  {
+    num: '01',
+    badge: 'Peace',
+    icon: '🌸',
+    accent: '#c084fc',
+    glow: 'rgba(192, 132, 252, 0.26)',
+    title: 'Sukoon & Endless Joy',
+    text: 'Aapka har din utni hi shanti aur khushi se bhara rahe jitna sukoon aapke paas baith ke baat karne me milta hai... Hamesha aise hi muskurati rehna Gg🐼.',
+  },
+  {
+    num: '02',
+    badge: 'Future',
+    icon: '✨',
+    accent: '#fbbf24',
+    glow: 'rgba(251, 191, 36, 0.28)',
+    title: 'A Fearless & Golden Future',
+    text: 'Aapki mehnat, aapki samajh aur aapka hosla sabse alag hai. Zindagi ka sabse khoobsurat safar abhi samne hai — aur aapka chhota bhai hamesha aapke saath khada hai.',
+  },
+  {
+    num: '03',
+    badge: 'Warmth',
+    icon: '🐼',
+    accent: '#fde68a',
+    glow: 'rgba(253, 230, 138, 0.24)',
+    title: 'Panda Comfort & Love',
+    text: 'Hamari pyari Gg🐼 ji — chahe kitni bhi badi ho jao, hamari sabse caring aur pyari badi behen aap hi ho. Bas apna khayal rakha karo aur bilkul stress mat liya karo.',
+  },
+  {
+    num: '04',
+    badge: 'Bond',
+    icon: '💖',
+    accent: '#f472b6',
+    glow: 'rgba(244, 114, 182, 0.28)',
+    title: 'Unbreakable Bond',
+    text: 'Kitni bhi ladayi ho jaye, kitni bhi baatein ho jayein, par jab bhai ko koi baat share karni hoti hai toh sabse pehle aapka hi naam aata hai dimaag me. Love you so much Badi Sis.',
+  },
+  {
+    num: '05',
+    badge: 'Dreams',
+    icon: '🌟',
+    accent: '#38bdf8',
+    glow: 'rgba(56, 189, 248, 0.25)',
+    title: 'Dream Without Limits',
+    text: 'Aapne jo bhi sapne dekhe hain, woh sab poore honge. Bhai ko aapki qabiliyat pe poora bharosa hai — aap jo chahein woh haasil kar sakti hain!',
+  },
+  {
+    num: '06',
+    badge: 'Blessing',
+    icon: '🎂',
+    accent: '#fb923c',
+    glow: 'rgba(251, 146, 60, 0.26)',
+    title: 'Sweet & Beautiful Life',
+    text: 'Zindagi itni meethi aur sukoon bhari ho aapki, jitna pyara aapka dil hai. May this year bring you all the respect, happiness and success in the world!',
+  },
 ]
 
 const PHOTO_MEMORIES = [
-  { src: photo1, title: 'Sukoon Bhara Pal', note: 'Jab bhi yeh dekhta hu, bachpan aur ghar ka sukoon yaad aata hai.', size: 'wide', tilt: '-5deg' },
-  { src: photo2, title: 'Golden Memory', note: 'Kaash vo waqt fir se ruk jaye, jab sab itna simple aur pyara tha.', size: 'wide', tilt: '4deg' },
-  { src: photo3, title: 'The Pillar of Support', note: 'Ghar ki sabse samajhdaar aur sabse pyaari Gg🐼.', size: 'square', tilt: '-3deg' },
-  { src: photo4, title: 'Festival Cheer', note: 'Har tyohaar pe aapke bina ghar me vo raunak hi nahi aati.', size: 'wide', tilt: '5deg' },
-  { src: photo5, title: 'Smile Queen', note: 'Yeh smile hi toh sabse badi taakat hai hum sabki.', size: 'square', tilt: '-4deg' },
-  { src: photo6, title: 'Big Sis Vibes', note: 'Hamesha sabka dhyan rakhna, sabko guide karna — koi aap jaisa nahi ho sakta.', size: 'square', tilt: '3deg' },
-  { src: photo7, title: 'Pure Grace', note: 'So beautiful, graceful and inspiring hamesha.', size: 'tall', tilt: '-2deg' },
-  { src: photo8, title: 'Unconditional Bond', note: 'Door ho ya paas, humara rishta hamesha sabse khaas aur mazboot hai.', size: 'tall', tilt: '4deg' },
-  { src: photo9, title: 'Rakhi Moments', note: 'Har saal ki rakhi aur aapka diya hua aashirwaad hamesha mere saath hai.', size: 'tall', tilt: '-5deg' },
-  { src: photo10, title: 'A Little Message', note: 'Aap sabka dhyan rakhti ho, par apna bhi khayal rakha karo Gg🐼.', size: 'square', tilt: '2deg' },
-  { src: photo11, title: 'Brother’s Promise', note: 'Chahe zindagi me kuch bhi ho jaye, bhai hamesha aapke ek call pe haazir hai.', size: 'tall', tilt: '5deg' },
-  { src: photo12, title: 'Laughter Unlimited', note: 'Jo hasi-mazak aur teasing humari hoti hai, vo kisi aur ke saath ho hi nahi sakti!', size: 'wide', tilt: '-3deg' },
-  { src: photo13, title: 'Timeless Cuteness', note: 'Aise hi hamesha khush raho aur apni cute photos bhejti raha karo.', size: 'square', tilt: '4deg' },
-  { src: photo14, title: 'Priceless Blessing', note: 'Life me aapka hona mere liye sabse bada blessing hai.', size: 'tall', tilt: '-2deg' },
+  { src: photo1, title: 'Sukoon Bhara Pal', note: 'Jab bhi yeh dekhta hu, bachpan aur ghar ka sukoon yaad aata hai.', category: 'Sukoon & Bachpan' },
+  { src: photo2, title: 'Golden Memory', note: 'Kaash vo waqt fir se ruk jaye, jab sab itna simple aur pyara tha.', category: 'Sukoon & Bachpan' },
+  { src: photo3, title: 'The Pillar of Support', note: 'Ghar ki sabse samajhdaar aur sabse pyaari Gg🐼.', category: 'Bhai-Behen Bond' },
+  { src: photo4, title: 'Festival Cheer', note: 'Har tyohaar pe aapke bina ghar me vo raunak hi nahi aati.', category: 'Festive & Grace' },
+  { src: photo5, title: 'Smile Queen', note: 'Yeh smile hi toh sabse badi taakat hai hum sabki.', category: 'Sukoon & Bachpan' },
+  { src: photo6, title: 'Big Sis Vibes', note: 'Hamesha sabka dhyan rakhna, sabko guide karna — koi aap jaisa nahi ho sakta.', category: 'Festive & Grace' },
+  { src: photo7, title: 'Pure Grace', note: 'So beautiful, graceful and inspiring hamesha.', category: 'Festive & Grace' },
+  { src: photo8, title: 'Unconditional Bond', note: 'Door ho ya paas, humara rishta hamesha sabse khaas aur mazboot hai.', category: 'Bhai-Behen Bond' },
+  { src: photo9, title: 'Rakhi Moments', note: 'Har saal ki rakhi aur aapka diya hua aashirwaad hamesha mere saath hai.', category: 'Festive & Grace' },
+  { src: photo10, title: 'A Little Message', note: 'Aap sabka dhyan rakhti ho, par apna bhi khayal rakha karo Gg🐼.', category: 'Bhai-Behen Bond' },
+  { src: photo11, title: 'Brother’s Promise', note: 'Chahe zindagi me kuch bhi ho jaye, bhai hamesha aapke ek call pe haazir hai.', category: 'Bhai-Behen Bond' },
+  { src: photo12, title: 'Laughter Unlimited', note: 'Jo hasi-mazak aur teasing humari hoti hai, vo kisi aur ke saath ho hi nahi sakti!', category: 'Sukoon & Bachpan' },
+  { src: photo13, title: 'Timeless Cuteness', note: 'Aise hi hamesha khush raho aur apni cute photos bhejti raha karo.', category: 'Sukoon & Bachpan' },
+  { src: photo14, title: 'Priceless Blessing', note: 'Life me aapka hona mere liye sabse bada blessing hai.', category: 'Bhai-Behen Bond' },
 ]
 
 /* ══════════════════════════════════════════════
@@ -253,6 +274,8 @@ export default function BirthdayPage() {
   const [giftBurstKey, setGiftBurstKey] = useState(0)
   const [curtainDismissed, setCurtainDismissed] = useState(false)
   const [curtainStarted, setCurtainStarted] = useState(false)
+  const [activeChapter, setActiveChapter] = useState('top')
+  const [sparkleShower, setSparkleShower] = useState([])
 
   /* ── Canvas sparkles ── */
   useEffect(() => {
@@ -267,15 +290,15 @@ export default function BirthdayPage() {
     resize()
     window.addEventListener('resize', resize)
 
-    const colors = ['#10b981', '#34d399', '#fbbf24', '#ffffff', '#a7f3d0', '#6ee7b7', '#f472b6']
-    const particles = Array.from({ length: 160 }, () => ({
+    const colors = ['#fbbf24', '#f9a8d4', '#e9d5ff', '#ffffff', '#fde68a', '#bae6fd', '#f472b6']
+    const particles = Array.from({ length: 80 }, () => ({
       x:    Math.random() * canvas.width,
       y:    Math.random() * canvas.height,
-      sz:   Math.random() * 2.8 + 0.4,
-      vx:   (Math.random() - 0.5) * 0.28,
-      vy:   (Math.random() - 0.5) * 0.28,
+      sz:   Math.random() * 2.4 + 0.4,
+      vx:   (Math.random() - 0.5) * 0.24,
+      vy:   (Math.random() - 0.5) * 0.24,
       op:   Math.random(),
-      opS:  (Math.random() * 0.015 + 0.004) * (Math.random() > 0.5 ? 1 : -1),
+      opS:  (Math.random() * 0.014 + 0.004) * (Math.random() > 0.5 ? 1 : -1),
       twk:  Math.random() * Math.PI * 2,
       color: colors[Math.floor(Math.random() * colors.length)],
     }))
@@ -327,17 +350,17 @@ export default function BirthdayPage() {
     }
   }, [])
 
-  /* ── Falling petals & bamboo leaves ── */
+  /* ── Falling blossoms & golden dust ── */
   useEffect(() => {
     const container = petalsRef.current
     if (!container) return
 
     const shapeColors = [
-      '#10b981', '#34d399', '#059669', '#a7f3d0',
-      '#6ee7b7', '#fbbf24', '#fbcfe8', '#f472b6',
+      '#f9a8d4', '#fbbf24', '#f472b6', '#fde68a',
+      '#e9d5ff', '#bae6fd', '#fda4af',
     ]
 
-    for (let i = 0; i < 65; i++) {
+    for (let i = 0; i < 28; i++) {
       const el   = document.createElement('div')
       const size = Math.random() * 22 + 9
       const col  = shapeColors[Math.floor(Math.random() * shapeColors.length)]
@@ -372,17 +395,36 @@ export default function BirthdayPage() {
     return () => { container.innerHTML = '' }
   }, [])
 
-  /* ── Scroll reveal ── */
+  /* ── Scroll reveal & active chapter tracking ── */
   useEffect(() => {
-    const observer = new IntersectionObserver(
+    const revealObserver = new IntersectionObserver(
       entries => entries.forEach(e => {
         if (e.isIntersecting) e.target.classList.add('visible')
       }),
-      { threshold: 0.12 }
+      { threshold: 0.1 }
     )
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el))
-    return () => observer.disconnect()
-  }, [])
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el))
+
+    const chapterObserver = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && entry.target.id) {
+            setActiveChapter(entry.target.id)
+          }
+        })
+      },
+      { rootMargin: '-38% 0px -45% 0px', threshold: 0.01 }
+    )
+    CHAPTERS.forEach(ch => {
+      const node = document.getElementById(ch.id)
+      if (node) chapterObserver.observe(node)
+    })
+
+    return () => {
+      revealObserver.disconnect()
+      chapterObserver.disconnect()
+    }
+  }, [stage])
 
   /* ── Mount fade-in ── */
   useEffect(() => { const t = setTimeout(() => setReady(true), 80); return () => clearTimeout(t) }, [])
@@ -390,6 +432,9 @@ export default function BirthdayPage() {
   /* ── Lock scroll until website stage ── */
   useEffect(() => {
     document.body.style.overflow = stage === 'website' ? '' : 'hidden'
+    if (stage === 'website') {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    }
     return () => { document.body.style.overflow = '' }
   }, [stage])
 
@@ -447,26 +492,59 @@ export default function BirthdayPage() {
     setTimeout(() => setStage('website'), 2600)
   }
 
-  const confetti = Array.from({ length: 24 }, (_, i) => {
-    const group      = Math.floor(i / 8)
-    const posInGroup = i % 8
-    const angle      = (posInGroup / 8) * Math.PI * 2 + group * (Math.PI / 12)
-    const dist       = 100 + Math.random() * 120
-    const palette    = ['#10b981','#34d399','#fbbf24','#a7f3d0','#059669','#f472b6','#fff']
-    return {
-      cx:    `${Math.cos(angle) * dist}px`,
-      cy:    `${Math.sin(angle) * dist}px`,
-      cr:    `${Math.random() * 360 - 180}deg`,
-      cd:    `${group * 0.8}s`,
-      color: palette[i % palette.length],
-      size:  `${14 + Math.random() * 10}px`,
-      char:  i % 3 === 0 ? '🎋' : i % 3 === 1 ? '💚' : '✨',
-    }
-  })
+  const handleSparkleShower = () => {
+    const palette = ['#fbbf24', '#f472b6', '#fde68a', '#e9d5ff', '#38bdf8', '#ffffff']
+    const icons = ['✨', '🌸', '💖', '🌟', '🎉']
+    const burst = Array.from({ length: 34 }, (_, idx) => {
+      const angle = (idx / 34) * Math.PI * 2 + (Math.random() - 0.5) * 0.25
+      const dist = 90 + Math.random() * 190
+      return {
+        id: `${Date.now()}-${idx}`,
+        cx: `${Math.cos(angle) * dist}px`,
+        cy: `${Math.sin(angle) * dist - 30}px`,
+        cr: `${Math.round((Math.random() - 0.5) * 420)}deg`,
+        color: palette[idx % palette.length],
+        icon: icons[idx % icons.length],
+        size: `${14 + Math.random() * 14}px`,
+      }
+    })
+    setSparkleShower(burst)
+  }
+
+  const handleReplaySurprise = () => {
+    setOpeningEnvelope(false)
+    setHeartsActive(false)
+    setCandleBlown(false)
+    setGiftOpening(false)
+    setCurtainDismissed(false)
+    setCurtainStarted(false)
+    setStage('promise')
+  }
+
+  const confetti = useMemo(
+    () =>
+      Array.from({ length: 24 }, (_, i) => {
+        const group      = Math.floor(i / 8)
+        const posInGroup = i % 8
+        const angle      = (posInGroup / 8) * Math.PI * 2 + group * (Math.PI / 12)
+        const dist       = 100 + Math.random() * 120
+        const palette    = ['#fbbf24', '#f472b6', '#e9d5ff', '#fde68a', '#38bdf8', '#ffffff']
+        return {
+          cx:    `${Math.cos(angle) * dist}px`,
+          cy:    `${Math.sin(angle) * dist}px`,
+          cr:    `${Math.random() * 360 - 180}deg`,
+          cd:    `${group * 0.8}s`,
+          color: palette[i % palette.length],
+          size:  `${14 + Math.random() * 10}px`,
+          char:  i % 3 === 0 ? '✨' : i % 3 === 1 ? '🌸' : '💖',
+        }
+      }),
+    []
+  )
 
   const orbitFlowers = [
-    '#10b981', '#34d399', '#fbbf24', '#059669',
-    '#a7f3d0', '#f472b6', '#6ee7b7', '#14b8a6',
+    '#fbbf24', '#f472b6', '#e9d5ff', '#fde68a',
+    '#38bdf8', '#fda4af', '#c084fc', '#fb923c',
   ]
 
   return (
@@ -588,270 +666,172 @@ export default function BirthdayPage() {
       <div ref={petalsRef} className="petals-layer" />
       {stage === 'website' && <AmbientFloatingHearts fixed zIndex={2} />}
 
+      {stage === 'website' && (
+        <nav className="chapter-nav" aria-label="Birthday story sections">
+          {CHAPTERS.map((chapter) => (
+            <a
+              key={chapter.id}
+              href={`#${chapter.id}`}
+              className={`chapter-pill ${activeChapter === chapter.id ? 'is-active' : ''}`}
+            >
+              {chapter.label}
+            </a>
+          ))}
+        </nav>
+      )}
+
       <main
         className="page-wrapper"
         style={{ opacity: ready && stage === 'website' ? 1 : 0, transition: 'opacity 1.2s ease' }}
       >
-        {/* SVG filter for water-wave reflection */}
-        <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute', overflow: 'hidden' }}>
-          <defs>
-            <filter id="water-wave" x="-5%" y="-5%" width="110%" height="160%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.013 0.07" numOctaves="2" result="noise">
-                <animate
-                  attributeName="baseFrequency"
-                  values="0.013 0.062;0.013 0.082;0.013 0.068;0.013 0.062"
-                  dur="3.5s"
-                  repeatCount="indefinite"
-                />
-              </feTurbulence>
-              <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" />
-            </filter>
-          </defs>
-        </svg>
-
         {/* ══════ HERO ══════ */}
         <section className="hero" id="top">
-          <AmbientFloatingHearts zIndex={2} />
-
-          {/* Corner lotus flowers */}
-          {[
-            { cls: 'corner-flower tl', color: '#10b981', delay: 0 },
-            { cls: 'corner-flower tr', color: '#34d399', delay: 0.4 },
-            { cls: 'corner-flower bl', color: '#059669', delay: 0.8 },
-            { cls: 'corner-flower br', color: '#fbbf24', delay: 1.2 },
-          ].map(({ cls, color, delay }) => (
-            <div key={cls} className={cls}>
-              <LotusSVG
-                width={120}
-                color={color}
-                centerColor="#ffd700"
-                style={{ animation: `bloom 1.4s ease ${delay}s both, floatSway 7s ease-in-out ${delay}s infinite` }}
-              />
-            </div>
-          ))}
-
-          {/* Side vine flowers */}
-          <div className="side-vines">
-            <div className="vine-left">
-              {['#10b981','#34d399','#059669'].map((c, i) => (
-                <TinyFlower key={i} color={c} size={32} />
-              ))}
-            </div>
-            <div className="vine-right">
-              {['#fbbf24','#a7f3d0','#34d399'].map((c, i) => (
-                <TinyFlower key={i} color={c} size={32} />
-              ))}
-            </div>
-          </div>
-
           <div className="hero-inner">
-            <p className="hero-eyebrow">✨ A Very Special Day for Big Sis ✨</p>
+            <p className="hero-eyebrow">✨ A Special Storybook Edition for Big Sis ✨</p>
 
             <h1 className="hero-title">Happy Birthday!</h1>
 
             <div className="hero-name-row">
-              <span className="name-emoji">🎋</span>
-              <h2 className="hero-name">Gg🐼 Ji (Panda)</h2>
-              <span className="name-emoji">🎋</span>
+              <span className="name-emoji">🌸</span>
+              <h2 className="hero-name">My Forever Cutie Panda Gg🐼🥰❤️</h2>
+              <span className="name-emoji">✨</span>
             </div>
 
-            {/* Age badge */}
-            <div className="age-badge">
-              <div className="age-digit age-digit-1">★</div>
-              <div className="age-digit age-digit-2">★</div>
-            </div>
-            <p className="age-label">"Ghar ki sabse pyari, sabse strong aur sabse supportive Badi Behen ke liye 🥹💚🎋"</p>
+            <p className="age-label">
+              Ghar ki sabse pyari, sabse strong aur sabse supportive Badi Behen ke liye 💛
+            </p>
 
             <p className="hero-tagline">
-              "Aapka hona hi hum sabke chehre pe muskaan la deta hai — Happy Birthday Gg🐼!" 🌸
+              &ldquo;Aapka hona hi hum sabke chehre pe muskaan la deta hai — Happy Birthday Gg!&rdquo;
             </p>
 
             <a href="#garden" className="scroll-btn">
-              <span>"Neeche jaaiye, aapke liye ek pyara sa safar hai 🥹🎋💚"</span>
-              <div className="scroll-circle">↓</div>
+              <span>Scroll the Story</span>
+              <span className="scroll-circle">↓</span>
             </a>
           </div>
         </section>
 
-        {/* ══════ GARDEN ══════ */}
-        <section className="garden-section" id="garden">
-          <AmbientFloatingHearts zIndex={1} />
-          <div className="garden-header reveal">
-            <p className="section-tag">🎋 Ye Bamboo &amp; Lotus Garden Aapki Tarah Khubsurat Hai 🎋</p>
-            <h2 className="section-heading">Your Peaceful Sanctuary</h2>
-            <p className="section-sub">
-              "Bamboo ki tarah hamesha mazboot aur phoolon ki tarah hamesha mehekti rahein aap 💚🥹"
-            </p>
-          </div>
-
-          <div className="flower-garden">
-            {GARDEN_FLOWERS.map((f, i) => (
-              <div
-                key={i}
-                className="garden-flower-wrap reveal"
-                style={{ transitionDelay: `${i * 0.15}s` }}
-              >
-                <LotusSVG
-                  width={f.width}
-                  color={f.color}
-                  centerColor={f.centerColor}
-                  style={{
-                    animation: `bloom 1.6s cubic-bezier(0.34,1.56,0.64,1) ${i * 0.25}s both,
-                               floatSway ${7 + i}s ease-in-out ${i * 0.5}s infinite`,
-                    filter: `drop-shadow(0 0 24px ${f.color}88)`,
-                  }}
-                />
-                <div
-                  className="garden-flower-stem"
-                  style={{ height: f.stemH }}
-                />
-              </div>
-            ))}
-          </div>
-        </section>
+        {/* ══════ SANCTUARY POND ══════ */}
+        <SanctuaryPond />
 
         {/* ══════ WISHES ══════ */}
         <section className="wishes-section" id="wishes">
-          <AmbientFloatingHearts zIndex={1} />
           <div className="wishes-header reveal">
-            <p className="section-tag">💝 Dil Se Nikli Duaayein Badi Sis Ke Liye 💝</p>
-            <h2 className="section-heading">Jo dil ne maanga, woh sab aapke liye 🥹💚🎋</h2>
+            <p className="section-tag">💝 Dil Se Nikli Duaayein Badi Sis Ke Liye</p>
+            <h2 className="section-heading wishes-heading">
+              Jo dil ne maanga, woh sab aapke liye ✨
+            </h2>
+            <p className="section-sub">
+              Har wish ek alag chapter hai jo bhai ne dil se aapke liye likha hai.
+            </p>
           </div>
 
           <div className="wishes-grid">
             {WISHES.map((w, i) => (
-              <div
-                key={i}
+              <article
+                key={w.num}
                 className="wish-card reveal"
-                style={{ transitionDelay: `${i * 0.1}s` }}
+                style={{
+                  transitionDelay: `${i * 0.08}s`,
+                  '--wish-accent': w.accent,
+                  '--wish-glow': w.glow,
+                }}
               >
-                <div className="wish-card-inner">
-                  <span className="wish-icon" style={{ '--icon-delay': `${i * 0.7}s` }}>
-                    {w.icon}
-                  </span>
-                  <h3 className="wish-title">{w.title}</h3>
-                  <p className="wish-text">{w.text}</p>
+                <div className="wish-card-top">
+                  <div className="wish-medallion">
+                    <span className="wish-icon" aria-hidden="true">{w.icon}</span>
+                  </div>
+                  <div className="wish-meta">
+                    <span className="wish-num">{w.num}</span>
+                    <span className="wish-badge">{w.badge}</span>
+                  </div>
                 </div>
-              </div>
+                <h3 className="wish-title">{w.title}</h3>
+                <p className="wish-text">{w.text}</p>
+              </article>
             ))}
           </div>
         </section>
 
-        {/* ══════ MEMORIES ══════ */}
-        <section className="memories-section" id="memories">
-          <AmbientFloatingHearts zIndex={1} />
-          <div className="memories-shell reveal">
-            <div className="memories-header">
-              <p className="section-tag">📸 Little Moments, Forever Kept 📸</p>
-              <h2
-                className="section-heading water-heading"
-                data-text="Gg ke liye ek khaas gallery. Jo mere liye bahut anmol hai..."
-              >Gg ke liye ek khaas gallery. Jo mere liye bahut anmol hai... </h2>
-              <p className="section-sub">
-                "Aapke saath bitaya hua har lamha, har haseen pal hamesha dil ke kareeb rehta hai 💚🎋"
-              </p>
-            </div>
-
-            <div className="memories-grid">
-              {PHOTO_MEMORIES.map((photo, i) => (
-                <article
-                  key={photo.src.src}
-                  className={`memory-card reveal memory-card-${photo.size}`}
-                  style={{
-                    transitionDelay: `${0.08 * i}s`,
-                    '--memory-tilt': photo.tilt,
-                    '--memory-delay': `${(i % 5) * 0.45}s`,
-                  }}
-                >
-                  <div className="memory-card-glow" />
-                  <div className="memory-frame">
-                    <div className="memory-pin" />
-                    <div className="memory-image-wrap">
-                      <Image
-                        src={photo.src}
-                        alt={photo.title}
-                        className="memory-image"
-                        placeholder="blur"
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      />
-                    </div>
-                    <div className="memory-caption">
-                      <h3>{photo.title}</h3>
-                      <p>{photo.note}</p>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+        {/* ══════ MEMORIES GALLERY ══════ */}
+        <MemoriesGallery photos={PHOTO_MEMORIES} />
 
         {/* ══════ LETTER ══════ */}
         <section className="letter-section" id="letter">
-          <AmbientFloatingHearts zIndex={1} />
           <div className="letter-outer reveal">
             <div className="letter-flowers-row">
-              {['#10b981', '#34d399', '#fbbf24', '#34d399', '#10b981'].map((c, i) => (
+              {['#f472b6', '#fbbf24', '#c084fc', '#fbbf24', '#f472b6'].map((c, i) => (
                 <SmallFlower
                   key={i}
-                  width={40}
+                  width={36}
                   color={c}
                   style={{ animation: `float ${3.5 + i * 0.4}s ease-in-out ${i * 0.3}s infinite` }}
                 />
               ))}
             </div>
 
-            <div className="letter-box">
-              <p className="letter-tag">💚 A Message From The Heart 💚</p>
+            <article className="letter-box parchment-sheet">
+              <div className="parchment-corner tl" aria-hidden="true">✿</div>
+              <div className="parchment-corner tr" aria-hidden="true">✿</div>
+
+              <p className="letter-tag">💌 A Keepsake Message From The Heart</p>
               <h2 className="letter-heading">For My Dearest Badi Sister / Gg🐼 💕</h2>
 
               <div className="letter-body">
-                <p>
-                  "Aap sirf meri badi behen nahi ho Gg🐼 — aap woh ho jinhone hamesha ek protective 
-                  shield ki tarah mera khayal rakha hai 🥹... Bachpan se leke aaj tak, har mushkil 
-                  me aapne hamesha sahi rasta dikhaya hai 🎋💚"
+                <p className="letter-dropcap">
+                  Aap sirf meri badi behen nahi ho Gg🐼 — aap woh ho jinhone hamesha ek protective
+                  shield ki tarah mera khayal rakha hai... Bachpan se leke aaj tak, har mushkil
+                  me aapne hamesha sahi raasta dikhaya hai.
                 </p>
                 <p>
-                  Maine hamesha dekha hai ki aap sabka kitna khayal rakhti ho... Ghar ki har ek baat, 
-                  har ek zaroorat ko bina kahe samajh lena — yeh sirf aap hi kar sakti ho. 
+                  Maine hamesha dekha hai ki aap sabka kitna khayal rakhti ho... Ghar ki har ek baat,
+                  har ek zaroorat ko bina kahe samajh lena — yeh sirf aap hi kar sakti ho.
                   Aapka patience, aapka pyaar aur aapka care hum sabke liye ek sukoon hai 🐼💛.
                 </p>
+
+                <blockquote className="letter-pullquote">
+                  &ldquo;Chahe hum kitni bhi nok-jhok karein, kitni bhi taang-khinchayi ho jaye 😅 —
+                  par dil me jo izzat aur pyaar aapke liye hai, woh shabdon me bayaan nahi ho sakta.
+                  Jab aap kehti ho ki <strong>&lsquo;chinta mat kar, sab theek ho jayega&rsquo;</strong>, toh sach me lagta hai
+                  ki koi tension hi nahi hai.&rdquo; ✨
+                </blockquote>
+
                 <p>
-                  "Chahe hum kitni bhi nok-jhok karein, kitni bhi taang-khinchayi ho jaye 😅 — 
-                  par dil me jo izzat aur pyaar aapke liye hai, woh shabdon me bayaan nahi ho sakta. 
-                  Jab aap kehti ho ki 'chinta mat kar, sab theek ho jayega', toh sach me lagta hai 
-                  ki koi tension hi nahi hai" 🥹✨
+                  Aur ek baat bolni hai Gg🐼 ji... jaise maine Bhalu ke aane par realize kiya tha ki
+                  chhoti behen kitni pyari hoti hai, waise hi har pal yeh ehsaas hota hai ki
+                  ek <strong>Badi Behen</strong> ka hona kitna bada ashirwaad hai.
+                  Aapke bina humara bachpan aur yeh ghar bilkul adhoora hota.
                 </p>
                 <p>
-                  Aur ek baat bolni hai Gg🐼 ji... jaise maine Bhalu ke aane par realize kiya tha ki 
-                  chhoti behen kitni pyari hoti hai, waise hi har pal yeh ehsaas hota hai ki 
-                  ek <strong>Badi Behen</strong> ka hona kitna bada ashirwaad hai 🥹. 
-                  Aapke bina humara bachpan aur yeh ghar bilkul adhoora hota 💚.
+                  Aapki har khwahish, har sapna poora ho — bhai hamesha aapke saath hai,
+                  har kadam pe aapko support karne ke liye taiyaar 🔥✨.
                 </p>
                 <p>
-                  Aapki har khwahish, har sapna poora ho — bhai hamesha aapke saath hai, 
-                  har kadam pe aapko support karne ke liye taiyaar 🔥🎋.
-                </p>
-                <p>
-                  Bas hamesha aise hi muskurati rehna, tension kam liya karo aur apne chote bhai ko 
-                  aise hi daantte aur pyaar karte rehna 🥹❤️.
+                  Bas hamesha aise hi muskurati rehna, tension kam liya karo aur apne chote bhai ko
+                  aise hi daantte aur pyaar karte rehna ❤️.
                 </p>
                 <p className="letter-closing">
-                  Happy Birthday to the most amazing Big Sister in the whole universe! 🎋🐼💚
+                  Happy Birthday to the most amazing Big Sister in the whole universe! 🐼💖
                 </p>
               </div>
 
-              <div className="letter-sig">
-                <p>Special day ko khoob enjoy kariyega aur hamesha smile karte rahiye 😊</p>
-                <p className="letter-sig-name">Aapka Chhota Bhai 💕</p>
+              <div className="letter-footer-sign">
+                <div className="wax-seal" aria-hidden="true">
+                  <span className="wax-seal-inner">Gg</span>
+                </div>
+                <div className="letter-sig">
+                  <p>Special day ko khoob enjoy kariyega aur hamesha smile karte rahiye 😊</p>
+                  <p className="letter-sig-name">Aapka Chhota Bhai 💕</p>
+                </div>
               </div>
-            </div>
+            </article>
 
             <div className="letter-flowers-row">
-              {['#10b981', '#fbbf24', '#34d399', '#fbbf24', '#10b981'].map((c, i) => (
+              {['#fbbf24', '#f472b6', '#fde68a', '#f472b6', '#fbbf24'].map((c, i) => (
                 <SmallFlower
                   key={i}
-                  width={40}
+                  width={36}
                   color={c}
                   style={{ animation: `float ${3.5 + i * 0.4}s ease-in-out ${i * 0.4 + 1}s infinite` }}
                 />
@@ -860,20 +840,18 @@ export default function BirthdayPage() {
           </div>
         </section>
 
-        {/* ══════ CELEBRATION ══════ */}
+        {/* ══════ CELEBRATION FINALE ══════ */}
         <section className="celebration-section" id="celebrate">
-          <AmbientFloatingHearts zIndex={1} />
-
-          {/* Orbiting ring */}
+          {/* Orbiting champagne & blush floral ring */}
           <div className="celebration-orbit reveal">
             <div className="orbit-center-flower">
               <LotusSVG
-                width={100}
-                color="#10b981"
-                centerColor="#ffd700"
+                width={106}
+                color="#fbbf24"
+                centerColor="#fffbeb"
                 style={{
-                  animation: 'rotateSlowly 20s linear infinite, scaleBreath 4s ease-in-out infinite',
-                  filter: 'drop-shadow(0 0 30px rgba(16,185,129,0.7))',
+                  animation: 'rotateSlowly 22s linear infinite, scaleBreath 4s ease-in-out infinite',
+                  filter: 'drop-shadow(0 0 28px rgba(251,191,36,0.55))',
                 }}
               />
             </div>
@@ -883,32 +861,49 @@ export default function BirthdayPage() {
                 className="orbit-flower"
                 style={{ '--od': `${-(i / orbitFlowers.length) * 14}s` }}
               >
-                <TinyFlower color={color} size={36} />
+                <TinyFlower color={color} size={34} />
               </div>
             ))}
           </div>
 
-          <div className="reveal" style={{ transitionDelay: '0.2s' }}>
+          <div className="reveal" style={{ transitionDelay: '0.15s' }}>
             <span className="celebration-crown">👑</span>
             <h2 className="celebration-title">Here&apos;s To Big Sis!</h2>
-            <p className="celebration-sub">Ever Wonderful &amp; Inspiring 🌟</p>
+            <p className="celebration-sub">Ever Wonderful, Radiant &amp; Inspiring 🌟</p>
           </div>
 
-          <p className="celebration-msg reveal" style={{ transitionDelay: '0.4s' }}>
-            "Yeh aane wala saal aapke liye bohot saari khushiyan, sukoon, acchi health aur unche mukam leke aaye 🥹 — 
-            Aap har achi cheez ki haqdaar hain is duniya mein, aur aapka bhai hamesha aapke liye dua karta hai 💚🎋✨"
+          <p className="celebration-msg reveal" style={{ transitionDelay: '0.3s' }}>
+            &ldquo;Yeh aane wala saal aapke liye bohot saari khushiyan, sukoon, acchi health aur unche mukam leke aaye —
+            Aap har achi cheez ki haqdaar hain is duniya mein, aur aapka bhai hamesha aapke liye dua karta hai.&rdquo; 💖✨
           </p>
 
-          {/* Ripple rings */}
-          <div className="ripple-rings" style={{ marginTop: '3rem' }}>
+          {/* Interactive finale controls */}
+          <div className="finale-actions reveal" style={{ transitionDelay: '0.35s' }}>
+            <button type="button" className="finale-btn finale-btn-primary" onClick={handleSparkleShower}>
+              ✨ Shower Birthday Sparkles
+            </button>
+            <button type="button" className="finale-btn finale-btn-ghost" onClick={handleReplaySurprise}>
+              🎁 Replay Surprise
+            </button>
+          </div>
+
+          {/* Warm Champagne & Sakura Rose Ripple Rings */}
+          <div className="ripple-rings" style={{ marginTop: '2.5rem' }}>
             <svg className="ripple-center-heart" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="finale-heart-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#fbbf24" />
+                  <stop offset="55%" stopColor="#f472b6" />
+                  <stop offset="100%" stopColor="#e11d48" />
+                </linearGradient>
+              </defs>
               <path
                 d="M 100 158 C 30 125,5 85,5 62 C 5 30,28 12,58 12 C 75 12,88 20,100 38 C 112 20,125 12,142 12 C 172 12,195 30,195 62 C 195 85,170 125,100 158 Z"
-                fill="#10b981"
+                fill="url(#finale-heart-grad)"
               />
             </svg>
 
-            {['#10b981', '#34d399', '#fbbf24'].map((color, i) => (
+            {['#fbbf24', '#f472b6', '#c084fc'].map((color, i) => (
               <svg
                 key={i}
                 className="ripple-ring"
@@ -937,6 +932,19 @@ export default function BirthdayPage() {
                 }}
               >{c.char}</span>
             ))}
+
+            {sparkleShower.map((item) => (
+              <span
+                key={item.id}
+                className="confetti-piece confetti-piece-burst"
+                aria-hidden="true"
+                style={{
+                  '--cx': item.cx, '--cy': item.cy, '--cr': item.cr,
+                  color: item.color,
+                  fontSize: item.size,
+                }}
+              >{item.icon}</span>
+            ))}
           </div>
 
           <div
@@ -949,16 +957,16 @@ export default function BirthdayPage() {
             }}
             className="reveal"
           >
-            {['#10b981','#34d399','#fbbf24','#059669','#a7f3d0'].map((c, i) => (
+            {['#fbbf24', '#f472b6', '#c084fc', '#fde68a', '#38bdf8'].map((c, i) => (
               <LotusSVG
                 key={i}
-                width={70}
+                width={66}
                 color={c}
-                centerColor={i % 2 === 0 ? '#ffd700' : '#fff'}
+                centerColor="#fffbeb"
                 style={{
                   animation: `bloom 1s ease ${i * 0.2}s both,
                              float ${4 + i * 0.5}s ease-in-out ${i * 0.3}s infinite`,
-                  filter: `drop-shadow(0 0 15px ${c}88)`,
+                  filter: `drop-shadow(0 0 14px ${c}88)`,
                 }}
               />
             ))}
@@ -967,12 +975,10 @@ export default function BirthdayPage() {
 
         {/* ══════ FOOTER ══════ */}
         <footer className="footer">
-          <span className="footer-flowers">🎋 🐼 🌸 🌿 💐 💚</span>
-          <p className="footer-main">"Crafted with pure respect, fondest memories, and endless love — for my dearest Gg🐼 🥹💚"</p>
-          <p className="footer-main">Happy Birthday, Big Sis (Panda Ji) 🐼 &nbsp;·&nbsp;</p> 
-          <p className="footer-main">"A sister like you is a gift that makes life beautiful every single day 🥹✨"</p>
+          <span className="footer-flowers">🌸 🐼 ✨ 💛 🎂</span>
+          <p className="footer-main">&ldquo;Crafted with pure respect, fondest memories, and endless love — for my dearest Gg🐼&rdquo;</p>
+          <p className="footer-sub">Happy Birthday, Big Sis (Panda Ji) &nbsp;·&nbsp; Forever &amp; Always</p>
         </footer>
-
       </main>
     </>
   )
