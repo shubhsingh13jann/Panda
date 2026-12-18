@@ -1,0 +1,577 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+
+const MOOD_DEFAULT_LINES = {
+  idle: 'Namaste Gg🥰🐼❤️! Meri tummy pe tap ya rub karo na 🐼✨',
+  blush: 'Hehe! Pet pe touch mat karo, sharm aati hai! 🙈💕',
+  cheek: 'Aww! Itne pyaar se gaal mat kheencho didi! 😘🌸',
+  laugh: 'AHAHAHA bas karo didi!! Bahut gudgudi ho rahi hai!! 😂🐼',
+  pat: 'Sabse best Badi Sis award goes to Gg didi! 👑💛',
+  nose: 'Achoo!! Hehe cute nose boop! 🤧✨',
+  munch: 'Yummy!! Sabse pyari Badi Behen ka special treat! 😋🧁',
+}
+
+const LAUGH_LINES = [
+  'AHAHAHA bas karo didi!! Bahut gudgudi ho rahi hai!! 😂🐼',
+  'Hihihihi ruk jaooo! Pet me gudgudi ho rahi hai!! 🤣💖',
+  'AHAHAHA talking panda ko itna mat hasao!! 😂✨',
+]
+
+export default function HeroPandaCompanion({ soundEnabled = true }) {
+  const [mood, setMood] = useState('idle')
+  const [speech, setSpeech] = useState(MOOD_DEFAULT_LINES.idle)
+  const [hasInteracted, setHasInteracted] = useState(false)
+  const [squishKey, setSquishKey] = useState(0)
+  const [reactions, setReactions] = useState([])
+
+  const stageRef = useRef(null)
+  const leftPupilRef = useRef(null)
+  const rightPupilRef = useRef(null)
+  const resetTimerRef = useRef(null)
+  const audioCtxRef = useRef(null)
+  const lastGiggleSfxRef = useRef(0)
+  const lastRubParticleRef = useRef(0)
+
+  const rubStateRef = useRef({
+    active: false,
+    pointerId: null,
+    lastX: 0,
+    lastY: 0,
+    distance: 0,
+    laughing: false,
+  })
+
+  const playSfx = useCallback(
+    (kind) => {
+      if (!soundEnabled || typeof window === 'undefined') return
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext
+        if (!AudioCtx) return
+        if (!audioCtxRef.current) {
+          audioCtxRef.current = new AudioCtx()
+        }
+        const ctx = audioCtxRef.current
+        if (ctx.state === 'suspended') {
+          ctx.resume()
+        }
+
+        const now = ctx.currentTime
+        const playTone = (freqStart, freqEnd, startOffset, duration, type = 'sine', peak = 0.08) => {
+          const osc = ctx.createOscillator()
+          const gain = ctx.createGain()
+          osc.type = type
+          osc.frequency.setValueAtTime(freqStart, now + startOffset)
+          if (freqEnd !== freqStart) {
+            osc.frequency.exponentialRampToValueAtTime(freqEnd, now + startOffset + duration)
+          }
+          gain.gain.setValueAtTime(0.0001, now + startOffset)
+          gain.gain.linearRampToValueAtTime(peak, now + startOffset + 0.018)
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration)
+          osc.connect(gain)
+          gain.connect(ctx.destination)
+          osc.start(now + startOffset)
+          osc.stop(now + startOffset + duration + 0.02)
+        }
+
+        if (kind === 'boop') {
+          playTone(340, 580, 0, 0.13, 'sine', 0.09)
+        } else if (kind === 'giggle') {
+          const t = Date.now()
+          if (t - lastGiggleSfxRef.current < 380) return
+          lastGiggleSfxRef.current = t
+          playTone(520, 680, 0, 0.09, 'triangle', 0.07)
+          playTone(620, 780, 0.09, 0.09, 'triangle', 0.075)
+          playTone(580, 860, 0.18, 0.11, 'triangle', 0.07)
+        } else if (kind === 'pat') {
+          playTone(523.25, 523.25, 0, 0.25, 'sine', 0.065)
+          playTone(659.25, 659.25, 0.06, 0.28, 'sine', 0.06)
+        } else if (kind === 'nose') {
+          playTone(420, 880, 0, 0.08, 'sine', 0.08)
+          playTone(760, 320, 0.08, 0.12, 'sine', 0.07)
+        } else if (kind === 'munch') {
+          playTone(280, 390, 0, 0.08, 'triangle', 0.08)
+          playTone(320, 440, 0.11, 0.09, 'triangle', 0.08)
+        }
+      } catch {
+        // Ignore audio errors on restricted devices
+      }
+    },
+    [soundEnabled]
+  )
+
+  const spawnReactions = useCallback((icons) => {
+    const base = Date.now() + Math.random()
+    const items = icons.map((icon, idx) => ({
+      id: `${base}-${idx}`,
+      icon,
+      x: 20 + Math.random() * 60,
+      y: 25 + Math.random() * 48,
+      dx: `${Math.round((Math.random() - 0.5) * 76)}px`,
+      dy: `${-45 - Math.round(Math.random() * 65)}px`,
+    }))
+    setReactions((prev) => [...prev.slice(-14), ...items])
+  }, [])
+
+  const scheduleIdleReset = useCallback((delayMs = 2300) => {
+    if (resetTimerRef.current) clearTimeout(resetTimerRef.current)
+    resetTimerRef.current = setTimeout(() => {
+      setMood('idle')
+      setSpeech(MOOD_DEFAULT_LINES.idle)
+    }, delayMs)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current)
+    }
+  }, [])
+
+  // Cursor & finger eye tracking without React re-renders
+  useEffect(() => {
+    const onPointerMove = (e) => {
+      const box = stageRef.current?.getBoundingClientRect()
+      if (!box || !box.width || !box.height) return
+      const cx = box.left + box.width * 0.5
+      const cy = box.top + box.height * 0.42
+      const normX = Math.max(-1, Math.min(1, (e.clientX - cx) / (window.innerWidth * 0.45)))
+      const normY = Math.max(-1, Math.min(1, (e.clientY - cy) / (window.innerHeight * 0.45)))
+      const tx = (normX * 3.6).toFixed(2)
+      const ty = (normY * 2.8).toFixed(2)
+      if (leftPupilRef.current) {
+        leftPupilRef.current.style.transform = `translate(${tx}px, ${ty}px)`
+      }
+      if (rightPupilRef.current) {
+        rightPupilRef.current.style.transform = `translate(${tx}px, ${ty}px)`
+      }
+    }
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    return () => window.removeEventListener('pointermove', onPointerMove)
+  }, [])
+
+  const triggerZone = useCallback(
+    (zone) => {
+      setHasInteracted(true)
+      setSquishKey((k) => k + 1)
+
+      if (zone === 'blush') {
+        setMood('blush')
+        setSpeech(MOOD_DEFAULT_LINES.blush)
+        spawnReactions(['💕', '😳', '✨', '🌸'])
+        playSfx('boop')
+        scheduleIdleReset(2300)
+      } else if (zone === 'cheek') {
+        setMood('cheek')
+        setSpeech(MOOD_DEFAULT_LINES.cheek)
+        spawnReactions(['😘', '🌸', '💖'])
+        playSfx('boop')
+        scheduleIdleReset(2200)
+      } else if (zone === 'pat') {
+        setMood('pat')
+        setSpeech(MOOD_DEFAULT_LINES.pat)
+        spawnReactions(['👑', '💛', '⭐', '✨'])
+        playSfx('pat')
+        scheduleIdleReset(2400)
+      } else if (zone === 'nose') {
+        setMood('nose')
+        setSpeech(MOOD_DEFAULT_LINES.nose)
+        spawnReactions(['🤧', '✨', '💫'])
+        playSfx('nose')
+        scheduleIdleReset(2000)
+      }
+    },
+    [playSfx, scheduleIdleReset, spawnReactions]
+  )
+
+  const handleBellyDown = (e) => {
+    e.stopPropagation()
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      // Ignore if synthetic event
+    }
+    rubStateRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      lastX: e.clientX,
+      lastY: e.clientY,
+      distance: 0,
+      laughing: false,
+    }
+  }
+
+  const handleBellyMove = (e) => {
+    const state = rubStateRef.current
+    if (!state.active || state.pointerId !== e.pointerId) return
+    const dx = e.clientX - state.lastX
+    const dy = e.clientY - state.lastY
+    const step = Math.hypot(dx, dy)
+    state.lastX = e.clientX
+    state.lastY = e.clientY
+    state.distance += step
+
+    if (state.distance > 22) {
+      if (!state.laughing) {
+        state.laughing = true
+        setHasInteracted(true)
+        setMood('laugh')
+        setSpeech(LAUGH_LINES[Math.floor(Math.random() * LAUGH_LINES.length)])
+      }
+      playSfx('giggle')
+      const now = Date.now()
+      if (now - lastRubParticleRef.current > 240) {
+        lastRubParticleRef.current = now
+        spawnReactions(['😂', '🤣', '✨', '💕'])
+      }
+      scheduleIdleReset(1850)
+    }
+  }
+
+  const handleBellyUp = (e) => {
+    const state = rubStateRef.current
+    if (!state.active || state.pointerId !== e.pointerId) return
+    const wasLaughing = state.laughing
+    state.active = false
+    state.pointerId = null
+    if (!wasLaughing) {
+      triggerZone('blush')
+    }
+  }
+
+  const isBlushing = mood === 'blush' || mood === 'cheek' || mood === 'laugh'
+  const isLaughing = mood === 'laugh'
+  const isPatting = mood === 'pat'
+  const isNose = mood === 'nose'
+
+  return (
+    <div ref={stageRef} className={`panda-companion-stage mood-${mood}`}>
+      {/* Dynamic spotlight aura under Panda */}
+      <div className="panda-spotlight-aura" aria-hidden="true" />
+
+      {/* Live Speech Bubble */}
+      <div className="panda-speech-bubble" role="status" aria-live="polite">
+        <span>{speech}</span>
+      </div>
+
+      {/* Floating reaction emoji bursts */}
+      <div className="panda-reactions-layer" aria-hidden="true">
+        {reactions.map((item) => (
+          <span
+            key={item.id}
+            className="panda-reaction-pop"
+            style={{
+              left: `${item.x}%`,
+              top: `${item.y}%`,
+              '--rx': item.dx,
+              '--ry': item.dy,
+            }}
+          >
+            {item.icon}
+          </span>
+        ))}
+      </div>
+
+      {/* Interactive Plush Panda SVG */}
+      <div
+        key={`squish-${squishKey}`}
+        className={`panda-rig-wrap ${squishKey > 0 ? 'do-squish' : ''}`}
+      >
+        <svg
+          viewBox="0 0 400 410"
+          className="hero-panda-svg"
+          role="img"
+          aria-label="Interactive Talking Panda companion — tap or rub her belly for cute reactions"
+        >
+          <defs>
+            <radialGradient id="heroPandaFurWhite" cx="48%" cy="32%" r="72%">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="56%" stopColor="#fdfbf7" />
+              <stop offset="85%" stopColor="#f1f5f9" />
+              <stop offset="100%" stopColor="#cbd5e1" />
+            </radialGradient>
+
+            <radialGradient id="heroPandaBodyWhite" cx="50%" cy="35%" r="68%">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="65%" stopColor="#f8fafc" />
+              <stop offset="100%" stopColor="#cbd5e1" />
+            </radialGradient>
+
+            <radialGradient id="heroPandaFurBlack" cx="42%" cy="30%" r="72%">
+              <stop offset="0%" stopColor="#3f3f46" />
+              <stop offset="48%" stopColor="#27272a" />
+              <stop offset="84%" stopColor="#18181b" />
+              <stop offset="100%" stopColor="#09090b" />
+            </radialGradient>
+
+            <radialGradient id="heroPandaEarInner" cx="50%" cy="55%" r="60%">
+              <stop offset="0%" stopColor="#52525b" />
+              <stop offset="60%" stopColor="#27272a" />
+              <stop offset="100%" stopColor="#09090b" />
+            </radialGradient>
+
+            <radialGradient id="heroPandaBlush" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#fb7185" stopOpacity={isBlushing ? '0.88' : '0.46'} />
+              <stop offset="56%" stopColor="#f472b6" stopOpacity={isBlushing ? '0.52' : '0.2'} />
+              <stop offset="100%" stopColor="#f472b6" stopOpacity="0" />
+            </radialGradient>
+
+            <radialGradient id="heroPandaBellyBlush" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#f472b6" stopOpacity="0.48" />
+              <stop offset="60%" stopColor="#fda4af" stopOpacity="0.2" />
+              <stop offset="100%" stopColor="#fda4af" stopOpacity="0" />
+            </radialGradient>
+
+            <radialGradient id="heroPandaEyeIris" cx="45%" cy="40%" r="58%">
+              <stop offset="0%" stopColor="#292524" />
+              <stop offset="55%" stopColor="#18181b" />
+              <stop offset="100%" stopColor="#050507" />
+            </radialGradient>
+
+            <radialGradient id="heroPandaMuzzle" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="72%" stopColor="#fefcf8" />
+              <stop offset="100%" stopColor="#e2e8f0" />
+            </radialGradient>
+
+            <radialGradient id="heroPandaPawPad" cx="45%" cy="35%" r="65%">
+              <stop offset="0%" stopColor="#f5b7c2" />
+              <stop offset="58%" stopColor="#a17982" />
+              <stop offset="100%" stopColor="#52464d" />
+            </radialGradient>
+
+            <radialGradient id="heroCushionGrad" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stopColor="rgba(244, 114, 182, 0.36)" />
+              <stop offset="55%" stopColor="rgba(192, 132, 252, 0.2)" />
+              <stop offset="100%" stopColor="rgba(18, 13, 29, 0)" />
+            </radialGradient>
+          </defs>
+
+          {/* Cozy Moonlight Cushion Glow */}
+          <ellipse cx="200" cy="376" rx="146" ry="26" fill="url(#heroCushionGrad)" />
+          <ellipse cx="200" cy="374" rx="108" ry="13" fill="rgba(0,0,0,0.38)" />
+
+          {/* Main Breathing & Laughing Body Rig */}
+          <g className={`panda-body-rig ${isLaughing ? 'is-laughing' : ''} ${isPatting ? 'is-patting' : ''}`}>
+            {/* ── Hind Sitting Paws & Toe Beans ── */}
+            <ellipse cx="112" cy="354" rx="52" ry="34" transform="rotate(-14 112 354)" fill="url(#heroPandaFurBlack)" />
+            <ellipse cx="111" cy="358" rx="15" ry="12" transform="rotate(-14 111 358)" fill="url(#heroPandaPawPad)" opacity="0.9" />
+            <circle cx="94" cy="342" r="5.2" fill="url(#heroPandaPawPad)" opacity="0.9" />
+            <circle cx="107" cy="335" r="5.5" fill="url(#heroPandaPawPad)" opacity="0.9" />
+            <circle cx="121" cy="336" r="5.2" fill="url(#heroPandaPawPad)" opacity="0.9" />
+            <circle cx="132" cy="344" r="4.8" fill="url(#heroPandaPawPad)" opacity="0.9" />
+
+            <ellipse cx="288" cy="354" rx="52" ry="34" transform="rotate(14 288 354)" fill="url(#heroPandaFurBlack)" />
+            <ellipse cx="289" cy="358" rx="15" ry="12" transform="rotate(14 289 358)" fill="url(#heroPandaPawPad)" opacity="0.9" />
+            <circle cx="306" cy="342" r="5.2" fill="url(#heroPandaPawPad)" opacity="0.9" />
+            <circle cx="293" cy="335" r="5.5" fill="url(#heroPandaPawPad)" opacity="0.9" />
+            <circle cx="279" cy="336" r="5.2" fill="url(#heroPandaPawPad)" opacity="0.9" />
+            <circle cx="268" cy="344" r="4.8" fill="url(#heroPandaPawPad)" opacity="0.9" />
+
+            {/* ── Chubby Torso & Shoulder Vest ── */}
+            <path
+              d="M 82 284 C 78 232, 128 202, 200 202 C 272 202, 322 232, 318 284 C 314 346, 268 374, 200 374 C 132 374, 86 346, 82 284 Z"
+              fill="url(#heroPandaBodyWhite)"
+            />
+            <path
+              d="M 88 260 C 97 212, 140 198, 200 198 C 260 198, 303 212, 312 260 C 278 278, 240 274, 200 272 C 160 274, 122 278, 88 260 Z"
+              fill="url(#heroPandaFurBlack)"
+            />
+            <ellipse cx="200" cy="312" rx="70" ry="44" fill="#ffffff" opacity="0.62" />
+
+            {/* Soft Rosy Belly Blush Glow when poked or tickled */}
+            {(isBlushing || isLaughing) && (
+              <ellipse cx="200" cy="314" rx="64" ry="38" fill="url(#heroPandaBellyBlush)" />
+            )}
+
+            {/* Cute Little Belly Button / Tummy Crease */}
+            <path
+              d="M 192 328 Q 200 334 208 328"
+              fill="none"
+              stroke="#cbd5e1"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              opacity="0.7"
+            />
+
+            {/* ── Animated Waving & Flapping Front Arms ── */}
+            <g className={`panda-arm-left ${isLaughing ? 'is-flapping' : ''}`}>
+              <path
+                d="M 114 218 C 72 224, 56 268, 76 302 C 90 322, 122 318, 132 296 C 141 272, 132 234, 114 218 Z"
+                fill="url(#heroPandaFurBlack)"
+              />
+              <ellipse cx="92" cy="272" rx="12" ry="23" transform="rotate(-12 92 272)" fill="#ffffff" opacity="0.07" />
+              <ellipse cx="102" cy="298" rx="11" ry="9" fill="url(#heroPandaPawPad)" opacity="0.88" />
+            </g>
+
+            <g className={`panda-arm-right ${isLaughing ? 'is-flapping' : ''}`}>
+              <path
+                d="M 286 218 C 328 224, 344 268, 324 302 C 310 322, 278 318, 268 296 C 259 272, 268 234, 286 218 Z"
+                fill="url(#heroPandaFurBlack)"
+              />
+              <ellipse cx="308" cy="272" rx="12" ry="23" transform="rotate(12 308 272)" fill="#ffffff" opacity="0.07" />
+              <ellipse cx="298" cy="298" rx="11" ry="9" fill="url(#heroPandaPawPad)" opacity="0.88" />
+            </g>
+
+            {/* Chin shadow */}
+            <ellipse cx="200" cy="242" rx="66" ry="14" fill="#020617" opacity="0.34" />
+
+            {/* ── Head Rig (Sways, Tilts on Pat, Jiggles on Laugh) ── */}
+            <g className={`panda-head-rig ${isLaughing ? 'is-laughing' : ''} ${isPatting ? 'is-patting' : ''} ${isNose ? 'is-nose' : ''}`}>
+              {/* Fluffy Wiggling Ears */}
+              <g className={`panda-ear-left ${isPatting || isNose ? 'is-perked' : ''}`}>
+                <ellipse cx="104" cy="92" rx="38" ry="35" transform="rotate(-25 104 92)" fill="url(#heroPandaFurBlack)" />
+                <ellipse cx="108" cy="97" rx="18" ry="15" transform="rotate(-25 108 97)" fill="url(#heroPandaEarInner)" />
+              </g>
+              <g className={`panda-ear-right ${isPatting || isNose ? 'is-perked' : ''}`}>
+                <ellipse cx="296" cy="92" rx="38" ry="35" transform="rotate(25 296 92)" fill="url(#heroPandaFurBlack)" />
+                <ellipse cx="292" cy="97" rx="18" ry="15" transform="rotate(25 292 97)" fill="url(#heroPandaEarInner)" />
+              </g>
+
+              {/* Plush Head Silhouette */}
+              <path
+                d="M 200 54 C 242 54, 285 70, 303 108 C 322 142, 328 186, 304 218 C 280 244, 243 254, 200 254 C 157 254, 120 244, 96 218 C 72 186, 78 142, 97 108 C 115 70, 158 54, 200 54 Z"
+                fill="url(#heroPandaFurWhite)"
+              />
+              {/* Crown & Cheek Fluff Tufts */}
+              <path d="M 186 56 Q 194 44 200 54 Q 207 43 213 55 Q 220 47 222 57" fill="url(#heroPandaFurWhite)" />
+              <path d="M 84 168 Q 72 175 82 182 Q 73 189 85 196" fill="url(#heroPandaFurWhite)" />
+              <path d="M 316 168 Q 328 175 318 182 Q 327 189 315 196" fill="url(#heroPandaFurWhite)" />
+
+              {/* Forehead Highlight */}
+              <ellipse cx="200" cy="100" rx="56" ry="26" fill="#ffffff" opacity="0.65" />
+
+              {/* Eye Patches */}
+              <path
+                d="M 116 142 C 109 118, 136 100, 164 112 C 185 122, 187 160, 167 180 C 147 198, 121 182, 116 142 Z"
+                fill="url(#heroPandaFurBlack)"
+              />
+              <path
+                d="M 284 142 C 291 118, 264 100, 236 112 C 215 122, 213 160, 233 180 C 253 198, 279 182, 284 142 Z"
+                fill="url(#heroPandaFurBlack)"
+              />
+
+              {/* ── Dynamic Eyes (Idle Blinking + Tracking, Laugh Crescents, Shy/Pat Arcs) ── */}
+              {isLaughing ? (
+                <g stroke="#ffffff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none">
+                  <path d="M 135 138 L 160 148 L 135 158" />
+                  <path d="M 265 138 L 240 148 L 265 158" />
+                </g>
+              ) : mood === 'blush' || mood === 'pat' || mood === 'cheek' ? (
+                <g stroke="#ffffff" strokeWidth="3.8" strokeLinecap="round" fill="none">
+                  <path d="M 135 150 Q 150 132 166 150" />
+                  <path d="M 234 150 Q 250 132 265 150" />
+                </g>
+              ) : (
+                <>
+                  <g className="panda-eye-blink">
+                    <circle cx="151" cy="145" r="15.5" fill="url(#heroPandaEyeIris)" />
+                    <g ref={leftPupilRef} className="panda-pupil-track">
+                      <circle cx="151" cy="145" r="8.2" fill="#020203" />
+                      <path d="M 142 151 A 10 10 0 0 0 159 152" fill="none" stroke="#d97706" strokeWidth="2.4" strokeLinecap="round" opacity="0.65" />
+                      <ellipse cx="146" cy="139" rx="5.2" ry="4.1" transform="rotate(-24 146 139)" fill="#ffffff" />
+                      <circle cx="156" cy="151" r="2.2" fill="#ffffff" opacity="0.94" />
+                    </g>
+                  </g>
+                  <g className="panda-eye-blink">
+                    <circle cx="249" cy="145" r="15.5" fill="url(#heroPandaEyeIris)" />
+                    <g ref={rightPupilRef} className="panda-pupil-track">
+                      <circle cx="249" cy="145" r="8.2" fill="#020203" />
+                      <path d="M 241 151 A 10 10 0 0 0 258 152" fill="none" stroke="#d97706" strokeWidth="2.4" strokeLinecap="round" opacity="0.65" />
+                      <ellipse cx="244" cy="139" rx="5.2" ry="4.1" transform="rotate(-24 244 139)" fill="#ffffff" />
+                      <circle cx="254" cy="151" r="2.2" fill="#ffffff" opacity="0.94" />
+                    </g>
+                  </g>
+                </>
+              )}
+
+              {/* ── Rosy Cheeks (Intensify when blushing / laughing) ── */}
+              <ellipse cx="116" cy="188" rx={isBlushing ? 30 : 24} ry={isBlushing ? 19 : 15} fill="url(#heroPandaBlush)" />
+              <ellipse cx="284" cy="188" rx={isBlushing ? 30 : 24} ry={isBlushing ? 19 : 15} fill="url(#heroPandaBlush)" />
+
+              {/* ── Plush Muzzle Pad ── */}
+              <ellipse cx="200" cy="196" rx="42" ry="25" fill="#cbd5e1" opacity="0.35" />
+              <ellipse cx="200" cy="191" rx="40" ry="24" fill="url(#heroPandaMuzzle)" />
+
+              {/* ── Dynamic Mouths (Idle :3, Wide Talking-Tom Laugh, Shy Smile, Kissy, Surprise) ── */}
+              {isLaughing ? (
+                <g>
+                  <path d="M 178 197 Q 200 232 222 197 Z" fill="#881337" stroke="#18181b" strokeWidth="2.2" />
+                  <ellipse cx="200" cy="212" rx="11" ry="6.5" fill="#fb7185" />
+                </g>
+              ) : mood === 'cheek' ? (
+                <path
+                  d="M 193 200 Q 204 196 196 204 Q 204 209 193 209"
+                  fill="none"
+                  stroke="#be123c"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                />
+              ) : isNose ? (
+                <ellipse cx="200" cy="204" rx="7" ry="8" fill="#be123c" stroke="#18181b" strokeWidth="2" />
+              ) : (
+                <g>
+                  <path d="M 192 203 Q 200 217 208 203 Z" fill="#fb7185" opacity="0.92" />
+                  <path d="M 200 191 L 200 199" stroke="#18181b" strokeWidth="2.3" strokeLinecap="round" />
+                  <path
+                    d="M 183 200 Q 192 209 200 199 Q 208 209 217 200"
+                    fill="none"
+                    stroke="#18181b"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                </g>
+              )}
+
+              {/* Cute Shiny Bear Nose */}
+              <path
+                d="M 188 181 C 188 175, 212 175, 212 181 C 212 187, 204 191, 200 191 C 196 191, 188 187, 188 181 Z"
+                fill="#18181b"
+              />
+              <ellipse cx="195" cy="179" rx="4" ry="1.8" fill="#ffffff" opacity="0.45" />
+            </g>
+
+            {/* ══ INVISIBLE INTERACTIVE HIT ZONES (Talking-Tom Touch & Rub Targets) ══ */}
+            {/* 1. Head Pat Zone */}
+            <ellipse
+              cx="200"
+              cy="94"
+              rx="88"
+              ry="42"
+              fill="transparent"
+              className="panda-hit-zone"
+              onClick={() => triggerZone('pat')}
+            />
+            {/* 2. Cheek Pinch Zones */}
+            <circle cx="116" cy="188" r="28" fill="transparent" className="panda-hit-zone" onClick={() => triggerZone('cheek')} />
+            <circle cx="284" cy="188" r="28" fill="transparent" className="panda-hit-zone" onClick={() => triggerZone('cheek')} />
+            {/* 3. Nose Boop Zone */}
+            <circle cx="200" cy="183" r="18" fill="transparent" className="panda-hit-zone" onClick={() => triggerZone('nose')} />
+            {/* 4. Belly Tap + Rub Tickle Zone (touch-action: none so mobile rubbing never stalls!) */}
+            <ellipse
+              cx="200"
+              cy="314"
+              rx="86"
+              ry="56"
+              fill="transparent"
+              className="panda-hit-zone panda-belly-zone"
+              onPointerDown={handleBellyDown}
+              onPointerMove={handleBellyMove}
+              onPointerUp={handleBellyUp}
+              onPointerCancel={handleBellyUp}
+            />
+          </g>
+        </svg>
+      </div>
+
+      {/* Discovery Prompt */}
+      <div className={`panda-hint-pill ${hasInteracted ? 'is-subtle' : ''}`}>
+        <span>
+          {hasInteracted
+            ? 'Tap belly to blush · Rub belly to laugh · Pat head & nose! 🐾'
+            : 'Psst… tap or rub Panda’s belly! 👆🐼'}
+        </span>
+      </div>
+    </div>
+  )
+}
