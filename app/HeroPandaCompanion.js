@@ -18,17 +18,20 @@ const LAUGH_LINES = [
   'AHAHAHA talking panda ko itna mat hasao!! 😂✨',
 ]
 
-export default function HeroPandaCompanion({ soundEnabled = true }) {
+export default function HeroPandaCompanion({ soundEnabled = true, treatSignal = null }) {
   const [mood, setMood] = useState('idle')
   const [speech, setSpeech] = useState(MOOD_DEFAULT_LINES.idle)
   const [hasInteracted, setHasInteracted] = useState(false)
   const [squishKey, setSquishKey] = useState(0)
   const [reactions, setReactions] = useState([])
+  const [treatType, setTreatType] = useState(null)
+  const [eatBite, setEatBite] = useState(0)
 
   const stageRef = useRef(null)
   const leftPupilRef = useRef(null)
   const rightPupilRef = useRef(null)
   const resetTimerRef = useRef(null)
+  const eatTimersRef = useRef([])
   const audioCtxRef = useRef(null)
   const lastGiggleSfxRef = useRef(0)
   const lastRubParticleRef = useRef(0)
@@ -113,10 +116,17 @@ export default function HeroPandaCompanion({ soundEnabled = true }) {
     setReactions((prev) => [...prev.slice(-14), ...items])
   }, [])
 
+  const clearEatSequence = useCallback(() => {
+    eatTimersRef.current.forEach((timerId) => clearTimeout(timerId))
+    eatTimersRef.current = []
+  }, [])
+
   const scheduleIdleReset = useCallback((delayMs = 2300) => {
     if (resetTimerRef.current) clearTimeout(resetTimerRef.current)
     resetTimerRef.current = setTimeout(() => {
       setMood('idle')
+      setTreatType(null)
+      setEatBite(0)
       setSpeech(MOOD_DEFAULT_LINES.idle)
     }, delayMs)
   }, [])
@@ -124,8 +134,55 @@ export default function HeroPandaCompanion({ soundEnabled = true }) {
   useEffect(() => {
     return () => {
       if (resetTimerRef.current) clearTimeout(resetTimerRef.current)
+      clearEatSequence()
     }
-  }, [])
+  }, [clearEatSequence])
+
+  // Handle multi-bite eating animation when Pastry or Cake button is clicked
+  useEffect(() => {
+    if (!treatSignal?.key) return
+    clearEatSequence()
+    setHasInteracted(true)
+    setTreatType(treatSignal.type)
+    setEatBite(0)
+    setMood('munch')
+    setSquishKey((k) => k + 1)
+
+    const isCake = treatSignal.type === 'cake'
+    setSpeech(
+      isCake
+        ? 'Mmm birthday cake!! Khane ja rahi hu Gg didi! 🍰😋'
+        : 'Mmm strawberry pastry!! Thank you Gg didi! 🧁💕'
+    )
+    spawnReactions(isCake ? ['🍰', '✨', '😋'] : ['🧁', '🍓', '✨'])
+    playSfx('munch')
+
+    const t1 = setTimeout(() => {
+      setEatBite(1)
+      playSfx('munch')
+      spawnReactions(isCake ? ['🍰', '💖', '😋'] : ['🧁', '✨', '😋'])
+    }, 680)
+
+    const t2 = setTimeout(() => {
+      setEatBite(2)
+      playSfx('munch')
+      spawnReactions(['😋', '💖', '✨'])
+    }, 1400)
+
+    const t3 = setTimeout(() => {
+      setEatBite(3)
+      setSpeech(
+        isCake
+          ? 'Yum yum! Itna tasty cake — pet bhar gaya! 😋💖'
+          : 'Yum yum!! Cream pastry bahut tasty thi didi! 🧁🥰'
+      )
+      playSfx('pat')
+      spawnReactions(['💖', '💕', '😋', '✨'])
+    }, 2150)
+
+    eatTimersRef.current = [t1, t2, t3]
+    scheduleIdleReset(3500)
+  }, [clearEatSequence, playSfx, scheduleIdleReset, spawnReactions, treatSignal])
 
   // Cursor & finger eye tracking without React re-renders
   useEffect(() => {
@@ -152,7 +209,10 @@ export default function HeroPandaCompanion({ soundEnabled = true }) {
 
   const triggerZone = useCallback(
     (zone) => {
+      clearEatSequence()
       setHasInteracted(true)
+      setTreatType(null)
+      setEatBite(0)
       setSquishKey((k) => k + 1)
 
       if (zone === 'blush') {
@@ -214,7 +274,10 @@ export default function HeroPandaCompanion({ soundEnabled = true }) {
     if (state.distance > 22) {
       if (!state.laughing) {
         state.laughing = true
+        clearEatSequence()
         setHasInteracted(true)
+        setTreatType(null)
+        setEatBite(0)
         setMood('laugh')
         setSpeech(LAUGH_LINES[Math.floor(Math.random() * LAUGH_LINES.length)])
       }
@@ -239,10 +302,12 @@ export default function HeroPandaCompanion({ soundEnabled = true }) {
     }
   }
 
-  const isBlushing = mood === 'blush' || mood === 'cheek' || mood === 'laugh'
+  const isBlushing = mood === 'blush' || mood === 'cheek' || mood === 'laugh' || mood === 'munch'
   const isLaughing = mood === 'laugh'
   const isPatting = mood === 'pat'
   const isNose = mood === 'nose'
+  const isMunching = mood === 'munch'
+  const treatBiteScale = eatBite === 0 ? 1 : eatBite === 1 ? 0.72 : 0.44
 
   return (
     <div ref={stageRef} className={`panda-companion-stage mood-${mood}`}>
@@ -404,20 +469,22 @@ export default function HeroPandaCompanion({ soundEnabled = true }) {
               <ellipse cx="102" cy="298" rx="11" ry="9" fill="url(#heroPandaPawPad)" opacity="0.88" />
             </g>
 
-            <g className={`panda-arm-right ${isLaughing ? 'is-flapping' : ''}`}>
-              <path
-                d="M 286 218 C 328 224, 344 268, 324 302 C 310 322, 278 318, 268 296 C 259 272, 268 234, 286 218 Z"
-                fill="url(#heroPandaFurBlack)"
-              />
-              <ellipse cx="308" cy="272" rx="12" ry="23" transform="rotate(12 308 272)" fill="#ffffff" opacity="0.07" />
-              <ellipse cx="298" cy="298" rx="11" ry="9" fill="url(#heroPandaPawPad)" opacity="0.88" />
-            </g>
+            {!(isMunching && eatBite < 3) && (
+              <g className={`panda-arm-right ${isLaughing ? 'is-flapping' : ''}`}>
+                <path
+                  d="M 286 218 C 328 224, 344 268, 324 302 C 310 322, 278 318, 268 296 C 259 272, 268 234, 286 218 Z"
+                  fill="url(#heroPandaFurBlack)"
+                />
+                <ellipse cx="308" cy="272" rx="12" ry="23" transform="rotate(12 308 272)" fill="#ffffff" opacity="0.07" />
+                <ellipse cx="298" cy="298" rx="11" ry="9" fill="url(#heroPandaPawPad)" opacity="0.88" />
+              </g>
+            )}
 
             {/* Chin shadow */}
             <ellipse cx="200" cy="242" rx="66" ry="14" fill="#020617" opacity="0.34" />
 
-            {/* ── Head Rig (Sways, Tilts on Pat, Jiggles on Laugh) ── */}
-            <g className={`panda-head-rig ${isLaughing ? 'is-laughing' : ''} ${isPatting ? 'is-patting' : ''} ${isNose ? 'is-nose' : ''}`}>
+            {/* ── Head Rig (Sways, Tilts on Pat, Jiggles on Laugh, Chews on Munch) ── */}
+            <g className={`panda-head-rig ${isLaughing ? 'is-laughing' : ''} ${isPatting ? 'is-patting' : ''} ${isNose ? 'is-nose' : ''} ${isMunching ? 'is-munching' : ''}`}>
               {/* Fluffy Wiggling Ears */}
               <g className={`panda-ear-left ${isPatting || isNose ? 'is-perked' : ''}`}>
                 <ellipse cx="104" cy="92" rx="38" ry="35" transform="rotate(-25 104 92)" fill="url(#heroPandaFurBlack)" />
@@ -457,7 +524,7 @@ export default function HeroPandaCompanion({ soundEnabled = true }) {
                   <path d="M 135 138 L 160 148 L 135 158" />
                   <path d="M 265 138 L 240 148 L 265 158" />
                 </g>
-              ) : mood === 'blush' || mood === 'pat' || mood === 'cheek' ? (
+              ) : mood === 'blush' || mood === 'pat' || mood === 'cheek' || mood === 'munch' ? (
                 <g stroke="#ffffff" strokeWidth="3.8" strokeLinecap="round" fill="none">
                   <path d="M 135 150 Q 150 132 166 150" />
                   <path d="M 234 150 Q 250 132 265 150" />
@@ -493,7 +560,7 @@ export default function HeroPandaCompanion({ soundEnabled = true }) {
               <ellipse cx="200" cy="196" rx="42" ry="25" fill="#cbd5e1" opacity="0.35" />
               <ellipse cx="200" cy="191" rx="40" ry="24" fill="url(#heroPandaMuzzle)" />
 
-              {/* ── Dynamic Mouths (Idle :3, Wide Talking-Tom Laugh, Shy Smile, Kissy, Surprise) ── */}
+              {/* ── Dynamic Mouths (Idle :3, Wide Talking-Tom Laugh, Shy Smile, Kissy, Surprise, Chewing & Finished Yum) ── */}
               {isLaughing ? (
                 <g>
                   <path d="M 178 197 Q 200 232 222 197 Z" fill="#881337" stroke="#18181b" strokeWidth="2.2" />
@@ -509,6 +576,18 @@ export default function HeroPandaCompanion({ soundEnabled = true }) {
                 />
               ) : isNose ? (
                 <ellipse cx="200" cy="204" rx="7" ry="8" fill="#be123c" stroke="#18181b" strokeWidth="2" />
+              ) : isMunching ? (
+                eatBite < 3 ? (
+                  <g className="panda-chew-mouth">
+                    <path d="M 178 198 Q 200 228 222 198 Z" fill="#881337" stroke="#18181b" strokeWidth="2.4" />
+                    <ellipse cx="200" cy="211" rx="10" ry="6" fill="#fb7185" />
+                  </g>
+                ) : (
+                  <g>
+                    <path d="M 180 198 Q 200 218 220 198" fill="none" stroke="#18181b" strokeWidth="2.6" strokeLinecap="round" />
+                    <path d="M 205 205 Q 214 218 220 203 Z" fill="#fb7185" />
+                  </g>
+                )
               ) : (
                 <g>
                   <path d="M 192 203 Q 200 217 208 203 Z" fill="#fb7185" opacity="0.92" />
@@ -530,6 +609,52 @@ export default function HeroPandaCompanion({ soundEnabled = true }) {
               />
               <ellipse cx="195" cy="179" rx="4" ry="1.8" fill="#ffffff" opacity="0.45" />
             </g>
+
+            {/* ── Foreground Lifted Feeding Arm & Paw holding Pastry/Cake (always painted ABOVE face!) ── */}
+            {isMunching && eatBite < 3 && (
+              <g className="panda-feeding-fg">
+                {/* Cute Furry Right Arm & Paw curving cleanly up in front of cheek/chin */}
+                <path
+                  d="M 292 222 C 330 230, 334 274, 296 284 C 264 292, 232 268, 210 242 C 198 228, 212 208, 232 218 C 252 228, 272 246, 286 244 C 296 242, 284 226, 292 222 Z"
+                  fill="url(#heroPandaFurBlack)"
+                />
+                <ellipse cx="292" cy="266" rx="20" ry="11" transform="rotate(-24 292 266)" fill="#ffffff" opacity="0.06" />
+                <ellipse cx="220" cy="228" rx="11" ry="8.5" transform="rotate(-28 220 228)" fill="url(#heroPandaPawPad)" opacity="0.92" />
+
+                {/* Pastry / Cake sitting cleanly in her raised paw */}
+                <g transform="translate(212, 202)">
+                  <g transform={`scale(${treatBiteScale})`}>
+                    {treatType === 'pastry' ? (
+                      <g transform="translate(-24, -26)">
+                        <path d="M 10 26 L 38 26 L 34 46 L 14 46 Z" fill="#f59e0b" stroke="#b45309" strokeWidth="1.5" />
+                        <line x1="18" y1="27" x2="19" y2="45" stroke="#fde68a" strokeWidth="1.2" opacity="0.7" />
+                        <line x1="24" y1="27" x2="24" y2="45" stroke="#fde68a" strokeWidth="1.2" opacity="0.7" />
+                        <line x1="30" y1="27" x2="29" y2="45" stroke="#fde68a" strokeWidth="1.2" opacity="0.7" />
+                        <path d="M 6 27 C 4 17, 18 12, 24 12 C 30 12, 44 17, 42 27 Z" fill="#f472b6" />
+                        <path d="M 10 18 C 12 9, 20 6, 24 6 C 28 6, 36 9, 38 18 Z" fill="#fbcfe8" />
+                        <path d="M 18 9 C 20 2, 28 2, 30 9 Z" fill="#fdf2f8" />
+                        <circle cx="24" cy="3" r="4.8" fill="#e11d48" />
+                        <circle cx="22.5" cy="1.8" r="1.5" fill="#ffffff" opacity="0.85" />
+                        <circle cx="15" cy="21" r="1.6" fill="#fde047" />
+                        <circle cx="29" cy="20" r="1.6" fill="#38bdf8" />
+                        <circle cx="22" cy="15" r="1.5" fill="#fef08a" />
+                      </g>
+                    ) : (
+                      <g transform="translate(-26, -24)">
+                        <path d="M 4 22 L 48 22 L 44 42 L 8 42 Z" fill="#fde68a" stroke="#d97706" strokeWidth="1.5" />
+                        <rect x="6" y="29" width="40" height="4.5" rx="2" fill="#fb7185" />
+                        <path d="M 2 22 C 6 11, 20 8, 26 8 C 34 8, 46 12, 50 22 Z" fill="#f472b6" />
+                        <path d="M 8 22 Q 14 29 19 22 Q 26 30 32 22 Q 39 29 44 22" fill="#fbcfe8" />
+                        <circle cx="26" cy="6" r="5" fill="#e11d48" />
+                        <circle cx="24" cy="4.5" r="1.6" fill="#ffffff" opacity="0.85" />
+                        <circle cx="16" cy="16" r="1.6" fill="#fde047" />
+                        <circle cx="36" cy="17" r="1.6" fill="#ffffff" />
+                      </g>
+                    )}
+                  </g>
+                </g>
+              </g>
+            )}
 
             {/* ══ INVISIBLE INTERACTIVE HIT ZONES (Talking-Tom Touch & Rub Targets) ══ */}
             {/* 1. Head Pat Zone */}
