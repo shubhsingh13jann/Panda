@@ -7,6 +7,7 @@ import BalloonRoseStage from './BalloonRoseStage'
 import PandaCakeScene from './PandaCakeScene'
 import SanctuaryPond from './SanctuaryPond'
 import MemoriesGallery from './MemoriesGallery'
+import HeroPandaCompanion from './HeroPandaCompanion'
 import { CAKE_SPARKLES } from './cakeSparkles'
 
 const EnvelopePromise = dynamic(() => import('./EnvelopePromise'), { ssr: false })
@@ -276,6 +277,8 @@ export default function BirthdayPage() {
   const [curtainStarted, setCurtainStarted] = useState(false)
   const [activeChapter, setActiveChapter] = useState('top')
   const [sparkleShower, setSparkleShower] = useState([])
+  const [pandaSoundOn, setPandaSoundOn] = useState(true)
+  const [pandaTreatSignal, setPandaTreatSignal] = useState(null)
 
   /* ── Canvas sparkles ── */
   useEffect(() => {
@@ -684,31 +687,67 @@ export default function BirthdayPage() {
         className="page-wrapper"
         style={{ opacity: ready && stage === 'website' ? 1 : 0, transition: 'opacity 1.2s ease' }}
       >
-        {/* ══════ HERO ══════ */}
+        {/* ══════ HERO: SPLIT GREETING + INTERACTIVE TALKING PANDA ══════ */}
         <section className="hero" id="top">
-          <div className="hero-inner">
-            <p className="hero-eyebrow">✨ A Special Storybook Edition for Big Sis ✨</p>
+          <div className="hero-split">
+            {/* Left Side: Warm Birthday Greetings & Treat Controls */}
+            <div className="hero-greetings">
+              <p className="hero-eyebrow">✨ Interactive Storybook Edition for Big Sis ✨</p>
 
-            <h1 className="hero-title">Happy Birthday!</h1>
+              <h1 className="hero-title">Happy Birthday!</h1>
 
-            <div className="hero-name-row">
-              <span className="name-emoji">🌸</span>
-              <h2 className="hero-name">My Forever Cutie Panda Gg🐼🥰❤️</h2>
-              <span className="name-emoji">✨</span>
+              <div className="hero-name-row">
+                <span className="name-emoji">🌸</span>
+                <h2 className="hero-name">My Forever Cutie Panda Gg🐼🥰❤️</h2>
+                <span className="name-emoji">✨</span>  
+              </div>
+
+              <p className="age-label">
+                Ghar ki sabse pyari, sabse strong aur sabse supportive Badi Behen ke liye 💛
+              </p>
+
+              <p className="hero-tagline">
+                &ldquo;Aapka hona hi hum sabke chehre pe muskaan la deta hai — Happy Birthday Gg!&rdquo;
+              </p>
+
+              <div className="hero-toy-bar" role="group" aria-label="Play with Panda">
+                <button
+                  type="button"
+                  className="hero-toy-btn"
+                  onClick={() => setPandaTreatSignal({ type: 'pastry', key: Date.now() })}
+                >
+                  🧁 Feed Pastry
+                </button>
+                <button
+                  type="button"
+                  className="hero-toy-btn"
+                  onClick={() => setPandaTreatSignal({ type: 'cake', key: Date.now() })}
+                >
+                  🍰 Give Cake
+                </button>
+                <button
+                  type="button"
+                  className={`hero-toy-btn hero-sound-btn ${pandaSoundOn ? 'is-on' : ''}`}
+                  onClick={() => setPandaSoundOn((prev) => !prev)}
+                  aria-pressed={pandaSoundOn}
+                >
+                  {pandaSoundOn ? '🔊 Sound On' : '🔇 Muted'}
+                </button>
+              </div>
+
+              <a href="#garden" className="scroll-btn">
+                <span>Scroll the Story</span>
+                <span className="scroll-circle">↓</span>
+              </a>
             </div>
 
-            <p className="age-label">
-              Ghar ki sabse pyari, sabse strong aur sabse supportive Badi Behen ke liye 💛
-            </p>
-
-            <p className="hero-tagline">
-              &ldquo;Aapka hona hi hum sabke chehre pe muskaan la deta hai — Happy Birthday Gg!&rdquo;
-            </p>
-
-            <a href="#garden" className="scroll-btn">
-              <span>Scroll the Story</span>
-              <span className="scroll-circle">↓</span>
-            </a>
+            {/* Right Side: Full Responsive Interactive Talking Panda */}
+            <div className="hero-panda-stage">
+              <HeroPandaCompanion
+                soundEnabled={pandaSoundOn}
+                treatSignal={pandaTreatSignal}
+              />
+            </div>
           </div>
         </section>
 
