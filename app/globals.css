@@ -996,16 +996,21 @@ body {
 .panda-rig-wrap {
   position: relative;
   z-index: 3;
-  display: flex;
-  justify-content: center;
+  display: inline-block;
+  line-height: 0;
 }
 
-.panda-rig-wrap.do-squish {
+.panda-squish-inner {
+  display: inline-block;
+}
+
+.panda-squish-inner.do-squish {
   transform-origin: 50% 80%;
   animation: pandaSquish 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .hero-panda-svg {
+  display: block;
   width: clamp(260px, 32vw, 390px);
   max-height: 55dvh;
   height: auto;
@@ -1013,6 +1018,25 @@ body {
   user-select: none;
   -webkit-user-select: none;
   filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.42));
+}
+
+.panda-belly-touch-pad {
+  position: absolute;
+  left: 26%;
+  top: 61%;
+  width: 48%;
+  height: 29%;
+  border-radius: 50%;
+  z-index: 7;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+}
+
+.panda-belly-touch-pad:active {
+  cursor: grabbing;
 }
 
 .panda-body-rig {

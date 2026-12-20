@@ -28,6 +28,7 @@ export default function HeroPandaCompanion({ soundEnabled = true, treatSignal = 
   const [eatBite, setEatBite] = useState(0)
 
   const stageRef = useRef(null)
+  const bellyPadRef = useRef(null)
   const leftPupilRef = useRef(null)
   const rightPupilRef = useRef(null)
   const resetTimerRef = useRef(null)
@@ -38,7 +39,8 @@ export default function HeroPandaCompanion({ soundEnabled = true, treatSignal = 
 
   const rubStateRef = useRef({
     active: false,
-    pointerId: null,
+    mode: null,
+    id: null,
     lastX: 0,
     lastY: 0,
     distance: 0,
@@ -244,62 +246,127 @@ export default function HeroPandaCompanion({ soundEnabled = true, treatSignal = 
     [playSfx, scheduleIdleReset, spawnReactions]
   )
 
-  const handleBellyDown = (e) => {
+  const startBellyGesture = useCallback((mode, id, x, y) => {
+    rubStateRef.current = {
+      active: true,
+      mode,
+      id,
+      lastX: x,
+      lastY: y,
+      distance: 0,
+      laughing: false,
+    }
+  }, [])
+
+  const moveBellyGesture = useCallback(
+    (mode, id, x, y) => {
+      const state = rubStateRef.current
+      if (!state.active || state.mode !== mode || state.id !== id) return
+      const dx = x - state.lastX
+      const dy = y - state.lastY
+      const step = Math.hypot(dx, dy)
+      state.lastX = x
+      state.lastY = y
+      state.distance += step
+
+      if (state.distance > 16) {
+        if (!state.laughing) {
+          state.laughing = true
+          clearEatSequence()
+          setHasInteracted(true)
+          setTreatType(null)
+          setEatBite(0)
+          setMood('laugh')
+          setSpeech(LAUGH_LINES[Math.floor(Math.random() * LAUGH_LINES.length)])
+        }
+        playSfx('giggle')
+        const now = Date.now()
+        if (now - lastRubParticleRef.current > 240) {
+          lastRubParticleRef.current = now
+          spawnReactions(['😂', '🤣', '✨', '💕'])
+        }
+        scheduleIdleReset(1850)
+      }
+    },
+    [clearEatSequence, playSfx, scheduleIdleReset, spawnReactions]
+  )
+
+  const endBellyGesture = useCallback(
+    (mode, id) => {
+      const state = rubStateRef.current
+      if (!state.active || state.mode !== mode || state.id !== id) return
+      const wasLaughing = state.laughing
+      state.active = false
+      state.mode = null
+      state.id = null
+      if (!wasLaughing) {
+        triggerZone('blush')
+      }
+    },
+    [triggerZone]
+  )
+
+  // Non-passive mobile touch listeners on HTML belly overlay so rubbing never triggers page scroll
+  useEffect(() => {
+    const pad = bellyPadRef.current
+    if (!pad) return
+
+    const onTouchStart = (e) => {
+      const touch = e.changedTouches[0]
+      if (!touch) return
+      e.preventDefault()
+      e.stopPropagation()
+      startBellyGesture('touch', touch.identifier, touch.clientX, touch.clientY)
+    }
+
+    const onTouchMove = (e) => {
+      const state = rubStateRef.current
+      if (!state.active || state.mode !== 'touch') return
+      const touch = Array.from(e.touches).find((t) => t.identifier === state.id) || e.changedTouches[0]
+      if (!touch) return
+      e.preventDefault()
+      e.stopPropagation()
+      moveBellyGesture('touch', touch.identifier, touch.clientX, touch.clientY)
+    }
+
+    const onTouchEnd = (e) => {
+      const touch = e.changedTouches[0]
+      if (!touch) return
+      if (e.cancelable) e.preventDefault()
+      endBellyGesture('touch', touch.identifier)
+    }
+
+    pad.addEventListener('touchstart', onTouchStart, { passive: false })
+    pad.addEventListener('touchmove', onTouchMove, { passive: false })
+    pad.addEventListener('touchend', onTouchEnd, { passive: false })
+    pad.addEventListener('touchcancel', onTouchEnd, { passive: false })
+    return () => {
+      pad.removeEventListener('touchstart', onTouchStart)
+      pad.removeEventListener('touchmove', onTouchMove)
+      pad.removeEventListener('touchend', onTouchEnd)
+      pad.removeEventListener('touchcancel', onTouchEnd)
+    }
+  }, [endBellyGesture, moveBellyGesture, startBellyGesture])
+
+  const handleBellyPointerDown = (e) => {
+    if (e.pointerType === 'touch') return
     e.stopPropagation()
     try {
       e.currentTarget.setPointerCapture(e.pointerId)
     } catch {
       // Ignore if synthetic event
     }
-    rubStateRef.current = {
-      active: true,
-      pointerId: e.pointerId,
-      lastX: e.clientX,
-      lastY: e.clientY,
-      distance: 0,
-      laughing: false,
-    }
+    startBellyGesture('pointer', e.pointerId, e.clientX, e.clientY)
   }
 
-  const handleBellyMove = (e) => {
-    const state = rubStateRef.current
-    if (!state.active || state.pointerId !== e.pointerId) return
-    const dx = e.clientX - state.lastX
-    const dy = e.clientY - state.lastY
-    const step = Math.hypot(dx, dy)
-    state.lastX = e.clientX
-    state.lastY = e.clientY
-    state.distance += step
-
-    if (state.distance > 22) {
-      if (!state.laughing) {
-        state.laughing = true
-        clearEatSequence()
-        setHasInteracted(true)
-        setTreatType(null)
-        setEatBite(0)
-        setMood('laugh')
-        setSpeech(LAUGH_LINES[Math.floor(Math.random() * LAUGH_LINES.length)])
-      }
-      playSfx('giggle')
-      const now = Date.now()
-      if (now - lastRubParticleRef.current > 240) {
-        lastRubParticleRef.current = now
-        spawnReactions(['😂', '🤣', '✨', '💕'])
-      }
-      scheduleIdleReset(1850)
-    }
+  const handleBellyPointerMove = (e) => {
+    if (e.pointerType === 'touch') return
+    moveBellyGesture('pointer', e.pointerId, e.clientX, e.clientY)
   }
 
-  const handleBellyUp = (e) => {
-    const state = rubStateRef.current
-    if (!state.active || state.pointerId !== e.pointerId) return
-    const wasLaughing = state.laughing
-    state.active = false
-    state.pointerId = null
-    if (!wasLaughing) {
-      triggerZone('blush')
-    }
+  const handleBellyPointerUp = (e) => {
+    if (e.pointerType === 'touch') return
+    endBellyGesture('pointer', e.pointerId)
   }
 
   const isBlushing = mood === 'blush' || mood === 'cheek' || mood === 'laugh' || mood === 'munch'
@@ -338,16 +405,17 @@ export default function HeroPandaCompanion({ soundEnabled = true, treatSignal = 
       </div>
 
       {/* Interactive Plush Panda SVG */}
-      <div
-        key={`squish-${squishKey}`}
-        className={`panda-rig-wrap ${squishKey > 0 ? 'do-squish' : ''}`}
-      >
-        <svg
-          viewBox="0 0 400 410"
-          className="hero-panda-svg"
-          role="img"
-          aria-label="Interactive Talking Panda companion — tap or rub her belly for cute reactions"
+      <div className="panda-rig-wrap">
+        <div
+          key={`squish-${squishKey}`}
+          className={`panda-squish-inner ${squishKey > 0 ? 'do-squish' : ''}`}
         >
+          <svg
+            viewBox="0 0 400 410"
+            className="hero-panda-svg"
+            role="img"
+            aria-label="Interactive Talking Panda companion — tap or rub her belly for cute reactions"
+          >
           <defs>
             <radialGradient id="heroPandaFurWhite" cx="48%" cy="32%" r="72%">
               <stop offset="0%" stopColor="#ffffff" />
@@ -672,21 +740,28 @@ export default function HeroPandaCompanion({ soundEnabled = true, treatSignal = 
             <circle cx="284" cy="188" r="28" fill="transparent" className="panda-hit-zone" onClick={() => triggerZone('cheek')} />
             {/* 3. Nose Boop Zone */}
             <circle cx="200" cy="183" r="18" fill="transparent" className="panda-hit-zone" onClick={() => triggerZone('nose')} />
-            {/* 4. Belly Tap + Rub Tickle Zone (touch-action: none so mobile rubbing never stalls!) */}
-            <ellipse
-              cx="200"
-              cy="314"
-              rx="86"
-              ry="56"
-              fill="transparent"
-              className="panda-hit-zone panda-belly-zone"
-              onPointerDown={handleBellyDown}
-              onPointerMove={handleBellyMove}
-              onPointerUp={handleBellyUp}
-              onPointerCancel={handleBellyUp}
-            />
           </g>
-        </svg>
+          </svg>
+        </div>
+
+        {/* Dedicated HTML Touch Overlay for Belly Tap & Rub (prevents mobile scroll hijack cleanly!) */}
+        <div
+          ref={bellyPadRef}
+          className="panda-belly-touch-pad"
+          role="button"
+          tabIndex={0}
+          aria-label="Tap Panda's belly to make her blush or rub back and forth to make her laugh"
+          onPointerDown={handleBellyPointerDown}
+          onPointerMove={handleBellyPointerMove}
+          onPointerUp={handleBellyPointerUp}
+          onPointerCancel={handleBellyPointerUp}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              triggerZone('blush')
+            }
+          }}
+        />
       </div>
 
       {/* Discovery Prompt */}
