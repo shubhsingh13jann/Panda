@@ -1163,74 +1163,243 @@ body {
   color: rgba(248, 250, 252, 0.72);
 }
 
-/* ========== SANCTUARY POND SECTION (TWILIGHT INDIGO & PASTEL LOTUSES) ========== */
+/* ========== SANCTUARY POND SECTION (LIVING MOONLIT LAKE) ========== */
+
+@keyframes pondBob {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+  50%       { transform: translate(-50%, -50%) translateY(-5px); }
+}
+
+@keyframes pondTapRipple {
+  0%   { transform: translate(-50%, -50%) scale(0.18); opacity: 0.92; }
+  100% { transform: translate(-50%, -50%) scale(1.7); opacity: 0; }
+}
+
+@keyframes fireflyDrift {
+  0%, 100% { transform: translate(0px, 0px) scale(0.85); opacity: 0.25; }
+  50%       { transform: translate(14px, -18px) scale(1.25); opacity: 0.95; }
+}
+
+@keyframes koiSwimGold {
+  0%   { left: 10%; top: 76%; transform: scaleX(1) rotate(-4deg); }
+  25%  { left: 46%; top: 64%; transform: scaleX(1) rotate(6deg); }
+  48%  { left: 82%; top: 74%; transform: scaleX(1) rotate(-2deg); }
+  50%  { left: 82%; top: 74%; transform: scaleX(-1) rotate(-2deg); }
+  75%  { left: 46%; top: 82%; transform: scaleX(-1) rotate(5deg); }
+  98%  { left: 10%; top: 76%; transform: scaleX(-1) rotate(-4deg); }
+  100% { left: 10%; top: 76%; transform: scaleX(1) rotate(-4deg); }
+}
+
+@keyframes koiSwimRose {
+  0%   { left: 84%; top: 54%; transform: scaleX(-1) rotate(4deg); }
+  25%  { left: 52%; top: 44%; transform: scaleX(-1) rotate(-5deg); }
+  48%  { left: 18%; top: 52%; transform: scaleX(-1) rotate(3deg); }
+  50%  { left: 18%; top: 52%; transform: scaleX(1) rotate(3deg); }
+  75%  { left: 52%; top: 58%; transform: scaleX(1) rotate(-4deg); }
+  98%  { left: 84%; top: 54%; transform: scaleX(1) rotate(4deg); }
+  100% { left: 84%; top: 54%; transform: scaleX(-1) rotate(4deg); }
+}
+
+@keyframes koiTailWag {
+  0%, 100% { transform: rotate(-9deg); }
+  50%       { transform: rotate(9deg); }
+}
+
+@keyframes lanternLaunchIn {
+  0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.45); }
+  65%  { opacity: 1; transform: translate(-50%, -54%) scale(1.06); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes lanternFloat {
+  0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+  50%       { transform: translateY(-5px) rotate(1.8deg); }
+}
+
+@keyframes emberRise {
+  0%   { opacity: 0; transform: translate(0px, 6px) scale(0.5); }
+  22%  { opacity: 0.95; transform: translate(var(--ex, 4px), -10px) scale(1.1); }
+  100% { opacity: 0; transform: translate(calc(var(--ex, 4px) * -1.4), -44px) scale(0.35); }
+}
+
+@keyframes pierLanternSway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50%       { transform: rotate(3deg); }
+}
+
+@keyframes pierHeartRise {
+  0%   { opacity: 0; transform: translateY(6px) scale(0.7); }
+  35%  { opacity: 1; transform: translateY(-2px) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-14px) scale(0.95); }
+}
 
 .garden-section {
   position: relative;
-  padding: clamp(4rem, 7vw, 6rem) clamp(1.2rem, 3vw, 2rem);
+  padding: clamp(3.5rem, 6vw, 5.5rem) clamp(1rem, 3vw, 2rem) clamp(4rem, 6vw, 5.5rem);
   text-align: center;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 68% 48% at 50% 62%, rgba(56, 189, 248, 0.14) 0%, transparent 65%),
-    radial-gradient(ellipse 50% 42% at 20% 35%, rgba(244, 114, 182, 0.12) 0%, transparent 60%),
-    linear-gradient(180deg, #0d1828 0%, #112236 52%, #172038 82%, #1b1224 100%);
-}
-
-.pond-ambient-glow {
-  position: absolute;
-  inset: 18% 12% 14%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 65%, rgba(56, 189, 248, 0.12), rgba(244, 114, 182, 0.06) 55%, transparent 75%);
-  pointer-events: none;
+    radial-gradient(ellipse 68% 48% at 50% 42%, rgba(56, 189, 248, 0.1) 0%, transparent 65%),
+    linear-gradient(180deg, #0d1828 0%, #0e1e34 48%, #151b32 84%, #1b1224 100%);
 }
 
 .garden-header {
   position: relative;
   z-index: 2;
-  margin-bottom: clamp(2.2rem, 4.5vw, 3.2rem);
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
 }
 
-.flower-garden {
+/* ── Open Panoramic Pond Stage ── */
+
+.pond-world {
   position: relative;
   z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 1.5rem 2.2rem;
-  max-width: 1020px;
-  margin: 0 auto 2.2rem;
-  padding: 1.25rem 1rem 0.75rem;
-  border-radius: 36px;
-  background: linear-gradient(180deg, rgba(15, 34, 58, 0.35) 0%, rgba(10, 24, 42, 0.65) 100%);
-  border: 1px solid rgba(186, 230, 253, 0.14);
-  box-shadow: inset 0 -24px 50px rgba(56, 189, 248, 0.08);
+  width: 100%;
+  max-width: 1120px;
+  height: clamp(325px, 42vw, 440px);
+  margin: 0 auto 1.6rem;
+  border-radius: 34px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #091322;
+  box-shadow:
+    0 28px 75px rgba(2, 6, 16, 0.7),
+    inset 0 0 42px rgba(5, 10, 24, 0.85);
+}
+
+.pond-sky-horizon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 31%;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(254, 240, 138, 0.18) 0%, rgba(56, 189, 248, 0.08) 38%, transparent 72%),
+    radial-gradient(circle at 18% 30%, rgba(255, 255, 255, 0.55) 0 1px, transparent 2px),
+    radial-gradient(circle at 76% 24%, rgba(255, 255, 255, 0.65) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 88% 42%, rgba(254, 240, 138, 0.5) 0 1px, transparent 2px),
+    radial-gradient(circle at 33% 18%, rgba(255, 255, 255, 0.5) 0 1px, transparent 2px),
+    linear-gradient(180deg, #0b1426 0%, #13233e 100%);
+  pointer-events: none;
+}
+
+.pond-moon {
+  position: absolute;
+  left: 50%;
+  top: 16%;
+  transform: translateX(-50%);
+  width: clamp(44px, 5vw, 62px);
+  height: clamp(44px, 5vw, 62px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #fffef5 0%, #fef08a 58%, rgba(251, 191, 36, 0.25) 100%);
+  box-shadow:
+    0 0 30px rgba(254, 240, 138, 0.65),
+    0 0 75px rgba(251, 191, 36, 0.3);
+}
+
+.pond-distant-hills {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 55%;
+}
+
+.pond-water-surface {
+  position: absolute;
+  top: 30%;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 45%, rgba(14, 116, 144, 0.16) 0%, transparent 72%),
+    linear-gradient(180deg, #0a182d 0%, #0e2440 48%, #0a182b 100%);
+  pointer-events: none;
+}
+
+.pond-moonbeam-path {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(260px, 34%);
+  background: radial-gradient(ellipse 55% 85% at 50% 10%, rgba(254, 240, 138, 0.16) 0%, rgba(186, 230, 253, 0.05) 55%, transparent 100%);
+}
+
+.pond-water-shimmer-lines {
+  position: absolute;
+  inset: 6% 18% 10%;
+  opacity: 0.22;
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(254, 240, 138, 0.35) 0px,
+    rgba(254, 240, 138, 0.35) 1px,
+    transparent 1px,
+    transparent 14px
+  );
+  mask-image: radial-gradient(ellipse 55% 75% at 50% 35%, #000 10%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 55% 75% at 50% 35%, #000 10%, transparent 80%);
+}
+
+/* ── Tap-Anywhere Ripples & Fireflies ── */
+
+.pond-tap-ripples,
+.pond-lanterns-layer,
+.pond-fireflies-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pond-tap-ripples { z-index: 3; }
+.pond-lanterns-layer { z-index: 4; }
+.pond-fireflies-layer { z-index: 6; }
+
+/* ── 5 Staggered Floating Lotuses ── */
+
+.pond-lotuses-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
 }
 
 .garden-flower-wrap {
+  position: absolute;
+  pointer-events: auto;
   appearance: none;
   border: none;
   background: transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.15rem;
+  padding: 0;
   cursor: pointer;
-  padding: 0.45rem 0.65rem;
-  border-radius: 20px;
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
+  animation: pondBob 5.5s ease-in-out infinite;
+  transition: filter 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+.garden-flower-wrap.slot-1 { left: 14%; top: 53%; width: clamp(90px, 10.5vw, 126px); animation-delay: 0s; }
+.garden-flower-wrap.slot-2 { left: 31%; top: 41%; width: clamp(80px, 9.2vw, 112px); animation-delay: 0.7s; }
+.garden-flower-wrap.slot-3 { left: 50%; top: 60%; width: clamp(104px, 12vw, 144px); animation-delay: 1.4s; z-index: 6; }
+.garden-flower-wrap.slot-4 { left: 69%; top: 41%; width: clamp(80px, 9.2vw, 112px); animation-delay: 0.9s; }
+.garden-flower-wrap.slot-5 { left: 86%; top: 53%; width: clamp(90px, 10.5vw, 126px); animation-delay: 1.8s; }
+
 .garden-flower-wrap:hover {
-  transform: translateY(-10px) scale(1.05);
+  transform: translate(-50%, -50%) translateY(-8px) scale(1.07);
 }
 
 .garden-flower-wrap.is-active {
-  transform: translateY(-12px) scale(1.1);
-  background: rgba(255, 255, 255, 0.05);
+  transform: translate(-50%, -50%) translateY(-10px) scale(1.13);
+  z-index: 7;
 }
 
 .pond-lotus-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
   transition: filter 0.35s ease;
 }
 
@@ -1239,50 +1408,154 @@ body {
 }
 
 .pond-lotus-label {
+  padding: 0.16rem 0.52rem;
+  border-radius: 999px;
+  background: rgba(9, 19, 34, 0.66);
   font-family: var(--font-sans-ui), system-ui, sans-serif;
-  font-size: 0.76rem;
+  font-size: clamp(0.64rem, 1vw, 0.74rem);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  color: rgba(224, 242, 254, 0.78);
+  letter-spacing: 0.03em;
+  color: rgba(224, 242, 254, 0.84);
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+  transition: color 0.25s ease, background 0.25s ease;
 }
 
 .garden-flower-wrap.is-active .pond-lotus-label {
   color: #fde68a;
+  background: rgba(15, 28, 48, 0.9);
+  box-shadow: 0 0 12px var(--active-lotus-glow, rgba(251, 191, 36, 0.35));
 }
 
-.pond-blessing-card {
+/* ── Cute Mini Panda on Pier ── */
+
+.pond-pier-wrap {
+  position: absolute;
+  left: 0;
+  bottom: 1%;
+  z-index: 6;
+  width: clamp(112px, 14.5vw, 172px);
+  pointer-events: none;
+}
+
+.pond-pier-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.pier-panda-arm {
+  transform-origin: 90px 82px;
+  animation: pierLanternSway 3.8s ease-in-out infinite;
+}
+
+.pond-pier-wrap.is-cheering .pier-panda-body {
+  animation: bounce 0.55s ease-in-out 2;
+}
+
+.pier-heart-pop {
+  animation: pierHeartRise 1.3s ease-out forwards;
+}
+
+/* ── Open Floating Moonlit Calligraphy & Controls ── */
+
+.pond-blessing-stage {
   position: relative;
   z-index: 2;
-  max-width: 640px;
+  max-width: 720px;
   margin: 0 auto;
-  padding: 1.25rem 1.75rem;
-  border-radius: 22px;
-  background: rgba(15, 28, 46, 0.78);
-  border: 1px solid rgba(251, 191, 36, 0.28);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
-  backdrop-filter: blur(10px);
+  padding: 0 0.75rem;
+}
+
+.pond-filigree-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+.pond-filigree-line {
+  flex: 1 1 auto;
+  max-width: 140px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.45), transparent);
 }
 
 .pond-blessing-pill {
-  display: inline-block;
-  margin-bottom: 0.45rem;
-  padding: 0.22rem 0.75rem;
+  padding: 0.24rem 0.85rem;
   border-radius: 999px;
-  background: rgba(251, 191, 36, 0.14);
-  border: 1px solid rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.34);
   color: #fde68a;
   font-family: var(--font-sans-ui), system-ui, sans-serif;
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .pond-blessing-text {
-  font-family: var(--font-hand), var(--font-cursive), cursive;
-  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
-  color: #f0f9ff;
-  line-height: 1.45;
+  font-family: var(--font-editorial), var(--font-hand), serif;
+  font-size: clamp(1.2rem, 2.3vw, 1.62rem);
+  font-weight: 600;
+  font-style: italic;
+  color: #f8fafc;
+  line-height: 1.5;
+  text-shadow: 0 0 24px var(--active-lotus-glow, rgba(251, 191, 36, 0.35));
+  margin-bottom: 1.35rem;
+}
+
+.pond-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.pond-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.54rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid rgba(186, 230, 253, 0.25);
+  background: rgba(15, 30, 52, 0.68);
+  color: #e0f2fe;
+  font-family: var(--font-sans-ui), system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.pond-ctrl-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(186, 230, 253, 0.55);
+}
+
+.pond-lantern-cta {
+  border-color: rgba(251, 191, 36, 0.48);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(244, 114, 182, 0.16));
+  color: #fef3c7;
+}
+
+.pond-lantern-cta:hover {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(244, 114, 182, 0.24));
+  border-color: rgba(251, 191, 36, 0.78);
+}
+
+.pond-lantern-badge {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.22);
+  color: #fde68a;
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 
 .section-tag {
