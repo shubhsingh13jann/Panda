@@ -1,7 +1,7 @@
 'use client'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import BearGiftStage from './BearGiftStage'
 import BalloonRoseStage from './BalloonRoseStage'
 import PandaCakeScene from './PandaCakeScene'
@@ -265,6 +265,9 @@ export default function BirthdayPage() {
   const petalsRef  = useRef(null)
   const rafRef     = useRef(null)
   const openTimerRef = useRef(null)
+  const stageTimerRef = useRef(null)
+  const stageRef = useRef('promise')
+  const pendingScrollIdRef = useRef(null)
   const [ready, setReady] = useState(false)
   const [stage, setStage] = useState('promise')
   const [openingEnvelope, setOpeningEnvelope] = useState(false)
@@ -432,20 +435,135 @@ export default function BirthdayPage() {
   /* ── Mount fade-in ── */
   useEffect(() => { const t = setTimeout(() => setReady(true), 80); return () => clearTimeout(t) }, [])
 
-  /* ── Lock scroll until website stage ── */
+  const clearStageTimers = useCallback(() => {
+    if (openTimerRef.current) {
+      clearTimeout(openTimerRef.current)
+      openTimerRef.current = null
+    }
+    if (stageTimerRef.current) {
+      clearTimeout(stageTimerRef.current)
+      stageTimerRef.current = null
+    }
+  }, [])
+
+  const navigateStage = useCallback((nextStage, hashName) => {
+    if (nextStage === 'website') {
+      pendingScrollIdRef.current = hashName || 'top'
+    }
+    stageRef.current = nextStage
+    setStage(nextStage)
+    if (typeof window !== 'undefined' && hashName) {
+      const targetHash = `#${hashName}`
+      if (window.location.hash.toLowerCase() !== targetHash.toLowerCase()) {
+        window.history.pushState(null, '', targetHash)
+      }
+    }
+  }, [])
+
+  const applyHashNavigation = useCallback((rawHash) => {
+    const clean = (rawHash || '').replace(/^#/, '').trim().toLowerCase()
+    if (!clean) return false
+
+    const websiteSections = new Set(['top', 'garden', 'wishes', 'memories', 'letter', 'celebrate'])
+    const websiteAliases = new Set(['website', 'home', 'story', ...websiteSections])
+
+    if (clean === 'envelope' || clean === 'promise') {
+      clearStageTimers()
+      setOpeningEnvelope(false)
+      setHeartsActive(false)
+      stageRef.current = 'promise'
+      setStage('promise')
+      return true
+    }
+    if (clean === 'cake') {
+      clearStageTimers()
+      setCandleBlown(false)
+      setCurtainDismissed(false)
+      setCurtainStarted(false)
+      stageRef.current = 'cake'
+      setStage('cake')
+      return true
+    }
+    if (clean === 'cake-open' || clean === 'cake-direct') {
+      clearStageTimers()
+      setCandleBlown(false)
+      setCurtainDismissed(true)
+      setCurtainStarted(true)
+      stageRef.current = 'cake'
+      setStage('cake')
+      return true
+    }
+    if (clean === 'balloon' || clean === 'meadow') {
+      clearStageTimers()
+      stageRef.current = 'balloon'
+      setStage('balloon')
+      return true
+    }
+    if (clean === 'gift' || clean === 'panda' || clean === 'panda-box') {
+      clearStageTimers()
+      setGiftOpening(false)
+      stageRef.current = 'gift'
+      setStage('gift')
+      return true
+    }
+    if (websiteAliases.has(clean)) {
+      clearStageTimers()
+      const sectionTarget = websiteSections.has(clean) ? clean : 'top'
+      if (stageRef.current !== 'website') {
+        pendingScrollIdRef.current = sectionTarget
+        stageRef.current = 'website'
+        setStage('website')
+      }
+      return true
+    }
+    return false
+  }, [clearStageTimers])
+
+  /* ── Keep URL hash & stage synchronized (initial load, address bar edits, back/forward) ── */
+  useEffect(() => {
+    stageRef.current = stage
+  }, [stage])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+
+    const initialMatched = applyHashNavigation(window.location.hash)
+    if (!initialMatched && !window.location.hash) {
+      window.history.replaceState(null, '', '#envelope')
+    }
+
+    const onRouteChange = () => {
+      applyHashNavigation(window.location.hash)
+    }
+
+    window.addEventListener('hashchange', onRouteChange)
+    window.addEventListener('popstate', onRouteChange)
+    return () => {
+      window.removeEventListener('hashchange', onRouteChange)
+      window.removeEventListener('popstate', onRouteChange)
+    }
+  }, [applyHashNavigation])
+
+  /* ── Lock scroll until website stage & scroll to hashed section when entering website ── */
   useEffect(() => {
     document.body.style.overflow = stage === 'website' ? '' : 'hidden'
     if (stage === 'website') {
-      window.scrollTo({ top: 0, behavior: 'instant' })
+      const targetId = pendingScrollIdRef.current
+      pendingScrollIdRef.current = null
+      if (targetId && targetId !== 'top') {
+        stageTimerRef.current = setTimeout(() => {
+          document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' })
+        }, 70)
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      }
     }
     return () => { document.body.style.overflow = '' }
   }, [stage])
 
   useEffect(() => {
-    return () => {
-      if (openTimerRef.current) clearTimeout(openTimerRef.current)
-    }
-  }, [])
+    return () => clearStageTimers()
+  }, [clearStageTimers])
 
   const handlePromise = () => {
     if (openingEnvelope) return
@@ -478,21 +596,21 @@ export default function BirthdayPage() {
 
       openTimerRef.current = setTimeout(() => {
         setHeartsActive(false)
-        setStage('cake')
+        navigateStage('cake', 'cake')
       }, 2200)
     }, 850)
   }
 
   const handleBlow = () => {
     setCandleBlown(true)
-    setTimeout(() => setStage('balloon'), 2600)
+    stageTimerRef.current = setTimeout(() => navigateStage('balloon', 'balloon'), 2600)
   }
 
   const handleGiftOpen = () => {
     if (giftOpening) return
     setGiftOpening(true)
     setGiftBurstKey((value) => value + 1)
-    setTimeout(() => setStage('website'), 2600)
+    stageTimerRef.current = setTimeout(() => navigateStage('website', 'top'), 2600)
   }
 
   const handleSparkleShower = () => {
@@ -515,13 +633,14 @@ export default function BirthdayPage() {
   }
 
   const handleReplaySurprise = () => {
+    clearStageTimers()
     setOpeningEnvelope(false)
     setHeartsActive(false)
     setCandleBlown(false)
     setGiftOpening(false)
     setCurtainDismissed(false)
     setCurtainStarted(false)
-    setStage('promise')
+    navigateStage('promise', 'envelope')
   }
 
   const confetti = useMemo(
@@ -652,7 +771,7 @@ export default function BirthdayPage() {
 
       {/* ══ STAGE: BALLOON TO LOTUS ══ */}
       {stage === 'balloon' && (
-        <BalloonRoseStage onComplete={() => setStage('gift')} />
+        <BalloonRoseStage onComplete={() => navigateStage('gift', 'gift')} />
       )}
 
       {/* ══ STAGE: GIFT BOX ══ */}
