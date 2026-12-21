@@ -1342,6 +1342,35 @@ body {
   -webkit-mask-image: radial-gradient(ellipse 55% 75% at 50% 35%, #000 10%, transparent 80%);
 }
 
+/* ── Swimming Koi Fish ── */
+
+.pond-koi-wrap {
+  position: absolute;
+  z-index: 2;
+  width: clamp(56px, 6.8vw, 88px);
+  pointer-events: none;
+  opacity: 0.68;
+  filter: blur(0.35px) drop-shadow(0 0 8px rgba(251, 191, 36, 0.3));
+}
+
+.pond-koi-gold {
+  animation: koiSwimGold 24s ease-in-out infinite;
+}
+
+.pond-koi-rose {
+  animation: koiSwimRose 28s ease-in-out infinite;
+}
+
+.pond-koi-svg {
+  width: 100%;
+  height: auto;
+}
+
+.koi-tail {
+  transform-origin: 18px 24px;
+  animation: koiTailWag 0.7s ease-in-out infinite;
+}
+
 /* ── Tap-Anywhere Ripples & Fireflies ── */
 
 .pond-tap-ripples,
@@ -1355,6 +1384,23 @@ body {
 .pond-tap-ripples { z-index: 3; }
 .pond-lanterns-layer { z-index: 4; }
 .pond-fireflies-layer { z-index: 6; }
+
+.pond-tap-ripple {
+  position: absolute;
+  width: 112px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(186, 230, 253, 0.75);
+  animation: pondTapRipple 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.pond-firefly {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbeb 0%, #fbbf24 55%, transparent 100%);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+  animation: fireflyDrift 5s ease-in-out infinite;
+}
 
 /* ── 5 Staggered Floating Lotuses ── */
 
