@@ -403,6 +403,10 @@ export default function SanctuaryPond() {
           <div className="pond-water-shimmer-lines" />
         </div>
 
+        {/* Swimming Koi Fish beneath surface */}
+        <SwimmingKoiFish colorMain="#fbbf24" colorBelly="#fef08a" className="pond-koi-gold" />
+        <SwimmingKoiFish colorMain="#f472b6" colorBelly="#fbcfe8" className="pond-koi-rose" />
+
         {/* Tap-Anywhere Concentric Water Ripples */}
         <div className="pond-tap-ripples" aria-hidden="true">
           {waterRipples.map((r) => (
@@ -455,6 +459,9 @@ export default function SanctuaryPond() {
             )
           })}
         </div>
+
+        {/* Cute Mini Panda sitting at bottom-left wooden pier */}
+        <PierPanda cheering={pandaCheering} />
       </div>
 
       {/* ── Open Floating Moonlit Calligraphy & Aligned Controls ── */}
