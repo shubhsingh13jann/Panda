@@ -2675,6 +2675,49 @@ body {
   .wish-card { text-align: left; }
   .chapter-nav { bottom: 0.75rem; padding: 0.35rem 0.45rem; }
   .chapter-pill { padding: 0.34rem 0.7rem; font-size: 0.73rem; }
+  .pond-world,
+  .garden-flower-wrap,
+  .garden-flower-wrap *,
+  .pond-ctrl-btn {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .pond-world:focus,
+  .pond-world:active,
+  .garden-flower-wrap:focus,
+  .garden-flower-wrap:focus-visible,
+  .garden-flower-wrap:active {
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+  }
+  .garden-flower-wrap {
+    border-radius: 50%;
+  }
+  .garden-flower-wrap:hover:not(.is-active) {
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (hover: none) {
+  .pond-world,
+  .garden-flower-wrap,
+  .garden-flower-wrap *,
+  .pond-ctrl-btn {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .garden-flower-wrap:focus,
+  .garden-flower-wrap:focus-visible,
+  .garden-flower-wrap:active {
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+  }
+  .garden-flower-wrap:hover:not(.is-active) {
+    transform: translate(-50%, -50%);
+  }
 }
 
 @media (max-width: 680px) {
