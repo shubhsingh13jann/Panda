@@ -422,6 +422,54 @@ export default function SanctuaryPond() {
           ))}
         </div>
 
+        {/* Launched Golden Lotus Wish Lanterns */}
+        <div className="pond-lanterns-layer" aria-hidden="true">
+          {lanterns.map((lantern) => (
+            <div
+              key={lantern.id}
+              className="pond-wish-lantern"
+              style={{ left: `${lantern.left}%`, top: `${lantern.top}%` }}
+            >
+              {/* Warm rising ember sparks */}
+              <span className="wish-ember wish-ember-1" />
+              <span className="wish-ember wish-ember-2" />
+              <span className="wish-ember wish-ember-3" />
+
+              {/* Golden Lotus Diya & Paper Lantern SVG */}
+              <svg viewBox="0 0 64 68" className="wish-lantern-svg">
+                <defs>
+                  <radialGradient id={`lanternGlow-${lantern.id}`} cx="50%" cy="45%" r="52%">
+                    <stop offset="0%" stopColor="#fffef2" />
+                    <stop offset="48%" stopColor="#fde047" />
+                    <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                {/* Warm water reflection */}
+                <ellipse cx="32" cy="59" rx="18" ry="5" fill="rgba(251, 191, 36, 0.36)" />
+                {/* Candlelight radial halo */}
+                <circle cx="32" cy="30" r="24" fill={`url(#lanternGlow-${lantern.id})`} opacity="0.72" />
+                {/* Golden lotus diya petals */}
+                <path d="M 10 44 C 12 34, 24 32, 32 45 C 40 32, 52 34, 54 44 C 46 54, 18 54, 10 44 Z" fill="#f59e0b" />
+                <path d="M 16 44 C 20 34, 28 34, 32 45 C 36 34, 44 34, 48 44 C 40 50, 24 50, 16 44 Z" fill="#fde68a" />
+                {/* Glowing paper lantern dome */}
+                <rect x="21" y="18" width="22" height="22" rx="9" fill="#fbbf24" stroke="#fef3c7" strokeWidth="1" opacity="0.92" />
+                {/* Bright inner flame */}
+                <path d="M 32 22 C 35 27, 36 32, 32 35 C 28 32, 29 27, 32 22 Z" fill="#fffbeb" />
+              </svg>
+            </div>
+          ))}
+        </div>
+
+        {/* Tiny persistent Wishes Lit counter badge in upper right sky */}
+        <div
+          key={`lit-${wishesLit}`}
+          className={`pond-wishes-counter ${wishesLit > 0 ? 'is-lit' : ''}`}
+          aria-live="polite"
+        >
+          <span>Wishes Lit</span>
+          <strong className="pond-wishes-num">{wishesLit} ✨</strong>
+        </div>
+
         {/* Drifting Golden Fireflies */}
         <div className="pond-fireflies-layer" aria-hidden="true">
           {fireflies.map((f) => (
@@ -482,6 +530,17 @@ export default function SanctuaryPond() {
             aria-label="Previous lotus blessing"
           >
             ← Prev
+          </button>
+
+          <button
+            type="button"
+            className="pond-ctrl-btn pond-lantern-cta"
+            onClick={handleReleaseLantern}
+          >
+            <span>🪷 Release a Wish Lantern</span>
+            {wishesLit > 0 && (
+              <span className="pond-lantern-badge">{wishesLit} Wishes Lit ✨</span>
+            )}
           </button>
 
           <button
