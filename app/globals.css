@@ -1402,6 +1402,72 @@ body {
   animation: fireflyDrift 5s ease-in-out infinite;
 }
 
+/* ── Released Wish Lanterns & Rising Embers ── */
+
+.pond-wish-lantern {
+  position: absolute;
+  width: clamp(36px, 4.4vw, 48px);
+  height: clamp(40px, 4.8vw, 52px);
+  animation: lanternLaunchIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.wish-lantern-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  animation: lanternFloat 4s ease-in-out infinite;
+  filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.65));
+}
+
+.wish-ember {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffef2 0%, #fbbf24 55%, #f97316 100%);
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.95);
+  animation: emberRise 2.4s ease-out infinite;
+}
+
+.wish-ember-1 { --ex: 6px; animation-delay: 0s; }
+.wish-ember-2 { --ex: -7px; animation-delay: 0.75s; width: 3.5px; height: 3.5px; }
+.wish-ember-3 { --ex: 4px; animation-delay: 1.5s; width: 3px; height: 3px; }
+
+.pond-wishes-counter {
+  position: absolute;
+  top: 0.85rem;
+  right: 1rem;
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.32rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(9, 19, 34, 0.72);
+  border: 1px solid rgba(186, 230, 253, 0.22);
+  color: rgba(224, 242, 254, 0.85);
+  font-family: var(--font-sans-ui), system-ui, sans-serif;
+  font-size: clamp(0.68rem, 1.1vw, 0.78rem);
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pond-wishes-counter.is-lit {
+  border-color: rgba(251, 191, 36, 0.52);
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.25);
+  animation: fadeInScale 0.32s ease;
+}
+
+.pond-wishes-num {
+  color: #fde68a;
+  font-weight: 700;
+}
+
 /* ── 5 Staggered Floating Lotuses ── */
 
 .pond-lotuses-layer {
@@ -2609,6 +2675,34 @@ body {
   .wish-card { text-align: left; }
   .chapter-nav { bottom: 0.75rem; padding: 0.35rem 0.45rem; }
   .chapter-pill { padding: 0.34rem 0.7rem; font-size: 0.73rem; }
+}
+
+@media (max-width: 680px) {
+  .pond-world {
+    height: 345px;
+    border-radius: 24px;
+  }
+  .pond-koi-wrap {
+    width: 58px;
+  }
+  .pond-pier-wrap {
+    width: 88px;
+    left: 0;
+    bottom: 0;
+  }
+  .garden-flower-wrap.slot-2 { left: 19%; top: 41%; width: 78px; }
+  .garden-flower-wrap.slot-1 { left: 50%; top: 37%; width: 84px; }
+  .garden-flower-wrap.slot-4 { left: 81%; top: 41%; width: 78px; }
+  .garden-flower-wrap.slot-3 { left: 45%; top: 69%; width: 98px; }
+  .garden-flower-wrap.slot-5 { left: 78%; top: 69%; width: 86px; }
+  .pond-lotus-label {
+    font-size: 0.61rem;
+    padding: 0.12rem 0.4rem;
+  }
+  .pond-ctrl-btn {
+    padding: 0.46rem 0.85rem;
+    font-size: 0.76rem;
+  }
 }
 
 @media (max-height: 690px) and (max-width: 768px) and (min-height: 541px) {
