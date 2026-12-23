@@ -360,7 +360,7 @@ export default function SanctuaryPond() {
       id="garden"
       style={{ '--active-lotus-glow': activeLotus.glow }}
     >
-      <div className="garden-header reveal">
+      <div className="garden-header">
         <p className="section-tag">🌸 A Tranquil Twilight Sanctuary 🌸</p>
         <h2 className="section-heading">Your Peaceful Wishing Pond</h2>
         <p className="section-sub">
@@ -371,7 +371,7 @@ export default function SanctuaryPond() {
       {/* ── Panoramic Living Moonlit Pond Stage ── */}
       <div
         ref={pondRef}
-        className="pond-world reveal"
+        className="pond-world"
         onClick={handleWaterTap}
       >
         {/* Night Sky Horizon & Full Moon */}
@@ -513,7 +513,7 @@ export default function SanctuaryPond() {
       </div>
 
       {/* ── Open Floating Moonlit Calligraphy & Aligned Controls ── */}
-      <div className="pond-blessing-stage reveal" role="status" aria-live="polite">
+      <div className="pond-blessing-stage" role="status" aria-live="polite">
         <div className="pond-filigree-row">
           <span className="pond-filigree-line" aria-hidden="true" />
           <span className="pond-blessing-pill">{activeLotus.name}</span>

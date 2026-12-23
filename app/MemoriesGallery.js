@@ -54,7 +54,7 @@ export default function MemoriesGallery({ photos }) {
 
   return (
     <section className="memories-section" id="memories">
-      <div className="memories-shell reveal">
+      <div className="memories-shell">
         <div className="memories-header">
           <p className="section-tag">📸 Little Moments, Forever Kept</p>
           <h2 className="section-heading memories-heading">
