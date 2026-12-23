@@ -8,6 +8,7 @@ import PandaCakeScene from './PandaCakeScene'
 import SanctuaryPond from './SanctuaryPond'
 import MemoriesGallery from './MemoriesGallery'
 import HeroPandaCompanion from './HeroPandaCompanion'
+import WishesPandaCards from './WishesPandaCards'
 import { CAKE_SPARKLES } from './cakeSparkles'
 
 const EnvelopePromise = dynamic(() => import('./EnvelopePromise'), { ssr: false })
@@ -873,44 +874,8 @@ export default function BirthdayPage() {
         {/* ══════ SANCTUARY POND ══════ */}
         <SanctuaryPond />
 
-        {/* ══════ WISHES ══════ */}
-        <section className="wishes-section" id="wishes">
-          <div className="wishes-header reveal">
-            <p className="section-tag">💝 Dil Se Nikli Duaayein Badi Sis Ke Liye</p>
-            <h2 className="section-heading wishes-heading">
-              Jo dil ne maanga, woh sab aapke liye ✨
-            </h2>
-            <p className="section-sub">
-              Har wish ek alag chapter hai jo bhai ne dil se aapke liye likha hai.
-            </p>
-          </div>
-
-          <div className="wishes-grid">
-            {WISHES.map((w, i) => (
-              <article
-                key={w.num}
-                className="wish-card reveal"
-                style={{
-                  transitionDelay: `${i * 0.08}s`,
-                  '--wish-accent': w.accent,
-                  '--wish-glow': w.glow,
-                }}
-              >
-                <div className="wish-card-top">
-                  <div className="wish-medallion">
-                    <span className="wish-icon" aria-hidden="true">{w.icon}</span>
-                  </div>
-                  <div className="wish-meta">
-                    <span className="wish-num">{w.num}</span>
-                    <span className="wish-badge">{w.badge}</span>
-                  </div>
-                </div>
-                <h3 className="wish-title">{w.title}</h3>
-                <p className="wish-text">{w.text}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+        {/* ══════ WISHES: 6 DRESSED BABY PANDAS HOLDING PLACARDS ══════ */}
+        <WishesPandaCards wishes={WISHES} />
 
         {/* ══════ MEMORIES GALLERY ══════ */}
         <MemoriesGallery photos={PHOTO_MEMORIES} />
