@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 const OUTFIT_CONFIG = {
   '01': {
@@ -305,11 +305,56 @@ function BabyPandaFrontPaws({ outfit }) {
 
 export default function WishesPandaCards({ wishes }) {
   const [huggedNums, setHuggedNums] = useState([])
+  const [celebrationBursts, setCelebrationBursts] = useState([])
+  const [cardHeartBursts, setCardHeartBursts] = useState([])
+  const burstTimerRef = useRef(null)
+
+  useEffect(() => {
+    return () => {
+      if (burstTimerRef.current) clearTimeout(burstTimerRef.current)
+    }
+  }, [])
+
+  const triggerPartyShower = useCallback(() => {
+    const icons = ['🎉', '🐾', '💖', '✨', '🌸', '🎂']
+    const items = Array.from({ length: 28 }, (_, idx) => ({
+      id: `${Date.now()}-${idx}`,
+      left: 6 + ((idx * 13) % 88),
+      delay: `${(idx % 6) * 0.08}s`,
+      icon: icons[idx % icons.length],
+    }))
+    setCelebrationBursts(items)
+    if (burstTimerRef.current) clearTimeout(burstTimerRef.current)
+    burstTimerRef.current = setTimeout(() => setCelebrationBursts([]), 2600)
+  }, [])
+
+  const spawnCardHearts = useCallback((num) => {
+    const icons = ['💕', '🐾', '🌸', '✨', '💖']
+    const batch = Array.from({ length: 6 }, (_, idx) => ({
+      id: `${Date.now()}-${num}-${idx}`,
+      num,
+      icon: icons[idx % icons.length],
+      left: 18 + idx * 12,
+      dx: `${Math.round((idx - 2.5) * 18)}px`,
+      dy: `${-42 - (idx % 3) * 16}px`,
+    }))
+    setCardHeartBursts((prev) => [...prev.slice(-18), ...batch])
+    setTimeout(() => {
+      const ids = new Set(batch.map((b) => b.id))
+      setCardHeartBursts((prev) => prev.filter((item) => !ids.has(item.id)))
+    }, 1150)
+  }, [])
 
   const toggleHug = (num) => {
-    setHuggedNums((prev) =>
-      prev.includes(num) ? prev.filter((item) => item !== num) : [...prev, num]
-    )
+    const exists = huggedNums.includes(num)
+    const next = exists ? huggedNums.filter((item) => item !== num) : [...huggedNums, num]
+    setHuggedNums(next)
+    if (!exists) {
+      spawnCardHearts(num)
+      if (next.length === wishes.length) {
+        triggerPartyShower()
+      }
+    }
   }
 
   const allCollected = huggedNums.length === wishes.length
@@ -317,6 +362,21 @@ export default function WishesPandaCards({ wishes }) {
   return (
     <section className="wishes-section" id="wishes">
       <FairyGarland />
+
+      {/* Celebratory shower when all 6 Pandas are hugged */}
+      {celebrationBursts.length > 0 && (
+        <div className="wishes-confetti-rain" aria-hidden="true">
+          {celebrationBursts.map((item) => (
+            <span
+              key={item.id}
+              className="wishes-confetti-drop"
+              style={{ left: `${item.left}%`, animationDelay: item.delay }}
+            >
+              {item.icon}
+            </span>
+          ))}
+        </div>
+      )}
 
       <div className="wishes-header">
         <p className="section-tag">💝 Dil Se Nikli Duaayein Badi Sis Ke Liye</p>
@@ -359,6 +419,24 @@ export default function WishesPandaCards({ wishes }) {
                 '--wish-tilt': tiltDeg,
               }}
             >
+              {/* Per-card floating hug heart bursts */}
+              <div className="wish-card-bursts" aria-hidden="true">
+                {cardHeartBursts
+                  .filter((h) => h.num === w.num)
+                  .map((h) => (
+                    <span
+                      key={h.id}
+                      className="wish-card-heart"
+                      style={{
+                        left: `${h.left}%`,
+                        '--hx': h.dx,
+                        '--hy': h.dy,
+                      }}
+                    >
+                      {h.icon}
+                    </span>
+                  ))}
+              </div>
               {/* 1. Baby Panda peeking from behind top rim */}
               <div className="wish-panda-head">
                 <DressedBabyPandaHead num={w.num} outfit={outfit} hugged={isHugged} />
