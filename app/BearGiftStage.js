@@ -369,7 +369,7 @@ export default function BearGiftStage({ open, burstKey, onOpen }) {
       ))}
 
       <div className="bear-gift-title">
-        <div className="bear-gift-eyebrow" style={{ color: '#a7f3d0' }}>A Special Surprise for Big Sis</div>
+        <div className="bear-gift-eyebrow" style={{ color: '#a7f3d0' }}>A Special Surprise for My Cutie Gg🐼🥰❤️</div>
         <h1 style={{ color: '#ffffff', textShadow: '0 2px 14px rgba(0,0,0,0.4)' }}>
           Meri cutii Panda🐼🥰❤️ Gg ke liye ek special surprise hai
         </h1>

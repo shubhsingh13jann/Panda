@@ -305,7 +305,7 @@ export default function EnvelopePromise({ openingEnvelope, onPromise }) {
               fontWeight: 800,
             }}
           >
-            Ek Chhota Sa Promise Pehle, Badi Sis 🐼
+            Ek Chhota Sa Promise Pehle, My Cutie Gg🐼🥰❤️
           </p>
 
           <h2

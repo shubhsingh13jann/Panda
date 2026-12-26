@@ -760,7 +760,7 @@ function PandaPuzzleGame({ onSolved }) {
           }}
         >
           {isSolved
-            ? 'Basket safely utar gayi Badi Sis! Sabse smart pilot! 🥰💖'
+            ? 'Basket safely utar gayi My Cutie Gg🐼🥰❤️! Sabse smart pilot! 🥰💖'
             : 'Assemble the 6 pieces from the basket to reveal Queen Panda!'}
         </p>
       </div>
