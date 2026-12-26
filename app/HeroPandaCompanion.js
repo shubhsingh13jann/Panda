@@ -7,7 +7,7 @@ const MOOD_DEFAULT_LINES = {
   blush: 'Hehe! Pet pe touch mat karo, sharm aati hai! 🙈💕',
   cheek: 'Aww! Itne pyaar se gaal mat kheencho didi! 😘🌸',
   laugh: 'AHAHAHA bas karo didi!! Bahut gudgudi ho rahi hai!! 😂🐼',
-  pat: 'Sabse best Badi Sis award goes to Gg didi! 👑💛',
+  pat: 'Sabse best My Cutie Gg🐼🥰❤️ award! 👑💛',
   nose: 'Achoo!! Hehe cute nose boop! 🤧✨',
   munch: 'Yummy!! Sabse pyari Badi Behen ka special treat! 😋🧁',
 }

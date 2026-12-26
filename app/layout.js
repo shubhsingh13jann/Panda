@@ -47,7 +47,7 @@ const caveat = Caveat({
 
 export const metadata = {
   title: 'Happy Birthday Gg🐼 ✨',
-  description: 'A special birthday storybook celebration for my dearest big sister (Panda)',
+  description: 'A special birthday storybook celebration for My Cutie Gg🐼🥰❤️',
 }
 
 export default function RootLayout({ children }) {
