@@ -11,7 +11,7 @@ export const ECOLOGY_DATABASE = {
     science:
       'Circadian Nyctinasty & Ultrahydrophobicity: The sacred lotus exhibits photoperiodic nyctinasty — unfurling its multi-tiered velvety petals as sunlight intensifies to attract beetle pollinators, and tightly folding closed into a protective bud at sunset to conserve floral heat inside its golden receptacle. Its peltate leaves possess epicuticular wax nanostructures creating contact angles >150° (the self-cleaning "Lotus Effect").',
     sisterNote:
-      'Gg, Nelumbo nucifera rises from calm waters with pure radiance and peace — just like your wisdom, resilience, and inner beauty, Badi Sis! 🪷💖',
+      'My Cutie Gg🐼🥰❤️, Nelumbo nucifera rises from calm waters with pure radiance and peace — just like your wisdom, resilience, and inner beauty! 🪷💖',
     icon: '🪷',
     badge: 'Flora · Sacred Aquatic Bloom',
   },
