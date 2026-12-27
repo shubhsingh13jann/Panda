@@ -117,7 +117,7 @@ export default function MemoriesGallery({ photos }) {
 
               <h3 className="spotlight-title">{currentSpotlight.title}</h3>
               <p className="spotlight-note">&ldquo;{currentSpotlight.note}&rdquo;</p>
-              <p className="spotlight-signature">For Big Sis Gg🐼</p>
+              <p className="spotlight-signature">For My Cutie Gg🐼🥰❤️</p>
 
               <div className="spotlight-controls">
                 <button
