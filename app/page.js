@@ -10,6 +10,7 @@ import MemoriesGallery from './MemoriesGallery'
 import HeroPandaCompanion from './HeroPandaCompanion'
 import WishesPandaCards from './WishesPandaCards'
 import CelebrationFinale from './CelebrationFinale'
+import PromiseBirthdayBackdrop from './PromiseBirthdayBackdrop'
 import { CAKE_SPARKLES } from './cakeSparkles'
 
 const EnvelopePromise = dynamic(() => import('./EnvelopePromise'), { ssr: false })
@@ -630,6 +631,7 @@ export default function BirthdayPage() {
       {/* ══ STAGE: PROMISE ══ */}
       {stage === 'promise' && (
         <section className={`promise-screen ${openingEnvelope ? 'opened' : ''} ${heartsActive ? 'shattering' : ''}`}>
+          <PromiseBirthdayBackdrop />
           <AmbientFloatingHearts />
           <HeartParticles />
           <div className="promise-stars" aria-hidden="true" />
