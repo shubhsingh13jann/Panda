@@ -282,7 +282,7 @@ body {
   z-index: 5;
 }
 
-/* ========== PROMISE STAGE (PANDA THEME) ========== */
+/* ========== PROMISE STAGE (PASTEL LAVENDER, BERRY-BLUSH & COTTON-CANDY DUSK) ========== */
 
 .promise-screen {
   position: fixed;
@@ -293,10 +293,120 @@ body {
   padding: 2rem;
   overflow: hidden;
   background:
-    radial-gradient(circle at 20% 20%, rgba(251, 191, 36, 0.15), transparent 30%),
-    radial-gradient(circle at 80% 25%, rgba(52, 211, 153, 0.2), transparent 35%),
-    radial-gradient(circle at 50% 75%, rgba(16, 185, 129, 0.2), transparent 40%),
-    linear-gradient(145deg, #01140e 0%, #032d20 45%, #054532 100%);
+    radial-gradient(circle at 50% 48%, rgba(251, 207, 232, 0.24) 0%, rgba(244, 114, 182, 0.16) 34%, transparent 65%),
+    radial-gradient(circle at 18% 18%, rgba(192, 132, 252, 0.3) 0%, transparent 42%),
+    radial-gradient(circle at 84% 22%, rgba(165, 180, 252, 0.22) 0%, transparent 38%),
+    radial-gradient(circle at 80% 82%, rgba(244, 114, 182, 0.26) 0%, transparent 42%),
+    linear-gradient(145deg, #24163e 0%, #3b1e54 38%, #58285b 72%, #3a1f52 100%);
+}
+
+.promise-birthday-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.promise-bokeh-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(18px);
+  animation: promiseBokehFloat var(--b-dur, 7s) ease-in-out var(--b-delay, 0s) infinite alternate;
+}
+
+@keyframes promiseBokehFloat {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.92);
+    opacity: 0.52;
+  }
+  100% {
+    transform: translate3d(6px, -12px, 0) scale(1.1);
+    opacity: 0.85;
+  }
+}
+
+.promise-corner-ribbon {
+  position: absolute;
+  width: clamp(92px, 12vw, 138px);
+  height: auto;
+  opacity: 0.82;
+}
+.promise-corner-ribbon.ribbon-tl {
+  top: 1.2rem;
+  left: 1.2rem;
+}
+.promise-corner-ribbon.ribbon-br {
+  bottom: 1.2rem;
+  right: 1.2rem;
+}
+
+.promise-confetti-speck {
+  position: absolute;
+  line-height: 1;
+  user-select: none;
+  opacity: 0.72;
+  transform: rotate(var(--c-rot, 0deg));
+  animation: promiseConfettiDrift 4.6s ease-in-out var(--c-delay, 0s) infinite alternate;
+}
+
+.promise-confetti-speck.is-dot {
+  border-radius: 50%;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.promise-confetti-speck.is-pill {
+  border-radius: 999px;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.promise-confetti-speck.is-star {
+  text-shadow: 0 0 10px currentColor;
+}
+
+@keyframes promiseConfettiDrift {
+  0% {
+    transform: translateY(0) rotate(var(--c-rot, 0deg)) scale(0.9);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-9px) rotate(calc(var(--c-rot, 0deg) + 14deg)) scale(1.12);
+    opacity: 0.92;
+  }
+}
+
+.promise-corner-balloon {
+  position: absolute;
+  filter: drop-shadow(0 12px 24px rgba(15, 6, 26, 0.38));
+  animation: promiseBalloonBob var(--bal-dur, 6.5s) ease-in-out var(--bal-delay, 0s) infinite alternate;
+}
+
+@keyframes promiseBalloonBob {
+  0% {
+    transform: translateY(0) rotate(var(--bal-tilt, -5deg));
+  }
+  100% {
+    transform: translateY(-16px) rotate(calc(var(--bal-tilt, -5deg) * -0.5));
+  }
+}
+
+.promise-corner-petal {
+  position: absolute;
+  border-radius: 65% 35% 70% 30% / 55% 40% 60% 45%;
+  opacity: 0.72;
+  box-shadow: 0 0 10px rgba(249, 168, 212, 0.35);
+  animation: promisePetalSway 5.5s ease-in-out var(--p-delay, 0s) infinite alternate;
+}
+
+@keyframes promisePetalSway {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(var(--p-rot, 20deg));
+    opacity: 0.48;
+  }
+  100% {
+    transform: translate3d(8px, 12px, 0) rotate(calc(var(--p-rot, 20deg) + 28deg));
+    opacity: 0.85;
+  }
 }
 
 .promise-screen.shattering {
@@ -330,37 +440,41 @@ body {
 .promise-stars {
   position: absolute;
   inset: 0;
+  z-index: 2;
+  pointer-events: none;
   background-image:
-    radial-gradient(circle at 12% 22%, rgba(255,255,255,0.9) 0 2px, transparent 3px),
-    radial-gradient(circle at 22% 70%, rgba(251,191,36,0.8) 0 2px, transparent 3px),
-    radial-gradient(circle at 37% 16%, rgba(167,243,208,0.8) 0 1.5px, transparent 3px),
-    radial-gradient(circle at 52% 28%, rgba(255,255,255,0.85) 0 1.5px, transparent 3px),
-    radial-gradient(circle at 63% 72%, rgba(52,211,153,0.9) 0 2px, transparent 3px),
-    radial-gradient(circle at 77% 18%, rgba(251,191,36,0.7) 0 1.5px, transparent 3px),
-    radial-gradient(circle at 84% 58%, rgba(255,255,255,0.8) 0 2px, transparent 3px);
+    radial-gradient(circle at 12% 22%, rgba(253,242,248,0.95) 0 2px, transparent 3px),
+    radial-gradient(circle at 22% 70%, rgba(249,168,212,0.9) 0 2px, transparent 3px),
+    radial-gradient(circle at 37% 16%, rgba(216,180,254,0.9) 0 2px, transparent 3px),
+    radial-gradient(circle at 52% 28%, rgba(255,255,255,0.88) 0 1.6px, transparent 3px),
+    radial-gradient(circle at 63% 72%, rgba(196,181,253,0.92) 0 2px, transparent 3px),
+    radial-gradient(circle at 77% 18%, rgba(253,230,138,0.82) 0 1.8px, transparent 3px),
+    radial-gradient(circle at 84% 58%, rgba(244,114,182,0.88) 0 2px, transparent 3px);
   animation: promiseTwinkle 4s ease-in-out infinite;
-  opacity: 0.7;
+  opacity: 0.78;
 }
 
 .promise-aura {
   position: absolute;
+  z-index: 2;
   width: 32rem;
   height: 32rem;
   border-radius: 50%;
-  filter: blur(40px);
-  opacity: 0.32;
+  filter: blur(44px);
+  opacity: 0.4;
+  pointer-events: none;
 }
 
 .promise-aura-left {
   left: -8rem;
   top: 10%;
-  background: radial-gradient(circle, rgba(16, 185, 129, 0.75), transparent 65%);
+  background: radial-gradient(circle, rgba(192, 132, 252, 0.62), transparent 66%);
 }
 
 .promise-aura-right {
   right: -8rem;
   bottom: 8%;
-  background: radial-gradient(circle, rgba(52, 211, 153, 0.8), transparent 65%);
+  background: radial-gradient(circle, rgba(244, 114, 182, 0.58), transparent 66%);
 }
 
 .promise-envelope-wrap {
@@ -372,13 +486,13 @@ body {
 .promise-envelope-wrap::before {
   content: '';
   position: absolute;
-  inset: -18px;
+  inset: -14px;
   border-radius: 52px;
   background: transparent;
   box-shadow:
-    0 0 28px 8px rgba(16, 185, 129, 0.35),
-    0 0 60px 18px rgba(52, 211, 153, 0.22),
-    0 0 100px 30px rgba(251, 191, 36, 0.16);
+    0 0 34px 8px rgba(244, 114, 182, 0.24),
+    0 0 70px 18px rgba(192, 132, 252, 0.2),
+    0 0 108px 28px rgba(251, 207, 232, 0.16);
   pointer-events: none;
   z-index: 0;
 }
@@ -3160,6 +3274,10 @@ body {
 
 @media (max-width: 768px) {
   .promise-screen { padding: 1.25rem; }
+  .promise-corner-balloon svg { width: 38px; height: auto; }
+  .promise-corner-balloon { opacity: 0.76; }
+  .promise-corner-ribbon { width: 78px; opacity: 0.68; }
+  .promise-bokeh-orb { filter: blur(14px); opacity: 0.65; }
   .promise-envelope { min-height: 320px; height: min(108vw, 390px); }
   .promise-envelope-letter { width: min(94%, 520px); }
   .promise-seal-row { gap: 0.75rem; }
