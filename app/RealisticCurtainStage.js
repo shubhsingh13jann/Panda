@@ -38,6 +38,10 @@ const CONFETTI_COLORS = [
   '#fde68a',
 ]
 
+/**
+ * Interactive Pearl-White & Strawberry-Rose silk curtain reveal featuring
+ * a medallion trigger, party-popper confetti cannons, balloons, and pop sound.
+ */
 export default function RealisticCurtainStage({ onStart, onFinish }) {
   const canvasRef = useRef(null)
   const [opened, setOpened] = useState(false)
@@ -1033,8 +1037,16 @@ export default function RealisticCurtainStage({ onStart, onFinish }) {
 
   return (
     <div
+      role="button"
+      tabIndex={opened || passThrough ? -1 : 0}
       onClick={() => triggerPeelRef.current?.()}
       onPointerDown={() => triggerPeelRef.current?.()}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          triggerPeelRef.current?.()
+        }
+      }}
       style={{
         position: 'fixed',
         inset: 0,
@@ -1045,8 +1057,9 @@ export default function RealisticCurtainStage({ onStart, onFinish }) {
         opacity: opened ? 0 : (fadeIn || isOpeningState) ? 1 : 0,
         transition: opened ? 'opacity 1s ease-out' : isOpeningState ? 'none' : 'opacity 0.85s ease-out',
         cursor: opened || passThrough ? 'default' : 'pointer',
+        outline: 'none',
       }}
-      aria-label="Pearl-White and Strawberry-Rose Celebration Curtain"
+      aria-label="Pearl-White and Strawberry-Rose Celebration Curtain — Tap or press Enter to unveil"
     >
       <canvas ref={canvasRef} style={{ display: 'block', width: '100%', height: '100%' }} />
     </div>
