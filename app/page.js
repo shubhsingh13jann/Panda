@@ -11,6 +11,8 @@ import HeroPandaCompanion from './HeroPandaCompanion'
 import WishesPandaCards from './WishesPandaCards'
 import CelebrationFinale from './CelebrationFinale'
 import PromiseBirthdayBackdrop from './PromiseBirthdayBackdrop'
+import CakeSingingPanda from './CakeSingingPanda'
+import LaserCursiveWriter from './LaserCursiveWriter'
 import { CAKE_SPARKLES } from './cakeSparkles'
 
 const EnvelopePromise = dynamic(() => import('./EnvelopePromise'), { ssr: false })
@@ -696,33 +698,56 @@ export default function BirthdayPage() {
               transition: 'opacity 0.6s ease',
             }}
           >
-            <CakeHeartAnimation
-              started={curtainStarted || curtainDismissed}
-              scaleMultiplier={1}
-              style={{ zIndex: -1 }}
-            />
             <div className="cake-header">
-              <p className="cake-eyebrow">✨ A Very Special Birthday Celebration ✨</p>
+              <p className="cake-eyebrow">✨ A Royal Birthday Wish Celebration ✨</p>
               <h2 className="cake-title">Make a Wish, Gg!</h2>
-              <p className="cake-sub">Phoonk maar ke apni wish maango Gg🐼 🌟🎋</p>
+              <p className="cake-sub">Phoonk maar ke apni wish maango Gg🐼 🌟✨</p>
             </div>
 
-            <div className="cake-heart-stage">
-              <div className="cake-scene-wrap">
-                <PandaCakeScene candleBlown={candleBlown} name="Gg🐼🥰" />
+            <div className="cake-split-grid">
+              {/* Left Side: Singing Panda + Laser Cursive Handwriting */}
+              <div className="cake-left-col">
+                <CakeSingingPanda
+                  started={curtainStarted || curtainDismissed}
+                  candleBlown={candleBlown}
+                />
+                <LaserCursiveWriter
+                  started={curtainStarted || curtainDismissed}
+                />
+              </div>
+
+              {/* Right Side: Exact 3-Tier Cake + Forming Heart + Table Spotlight + Blow Action */}
+              <div className="cake-right-col">
+                <div className={`cake-heart-stage ${candleBlown ? 'is-blown' : ''}`}>
+                  <CakeHeartAnimation
+                    started={curtainStarted || curtainDismissed}
+                    scaleMultiplier={1}
+                    style={{ zIndex: 0 }}
+                  />
+                  <div className="cake-scene-wrap">
+                    <PandaCakeScene candleBlown={candleBlown} name="Gg🐼🥰" />
+                  </div>
+                  <div className="cake-table-spotlight" aria-hidden="true" />
+                </div>
+
+                {!candleBlown ? (
+                  <button className="blow-btn" onClick={handleBlow}>
+                    <span>Phoonk Maro My Cutie Gg🐼🥰❤️!</span>
+                  </button>
+                ) : (
+                  <div className="wish-granted">
+                    <p className="wish-granted-text">
+                      <span className="wish-granted-emoji" aria-hidden="true">🌟 </span>
+                      <span className="wish-granted-glow">Gg</span>
+                      <span className="wish-granted-emoji" aria-hidden="true">🐼</span>
+                      <span className="wish-granted-glow"> ki har dua aur wish zaroor poori hogi!</span>
+                      <span className="wish-granted-emoji" aria-hidden="true"> 🌟</span>
+                    </p>
+                    <p className="wish-granted-sub">Ek khaas Panda surprise aapke liye aage hai…</p>
+                  </div>
+                )}
               </div>
             </div>
-
-            {!candleBlown ? (
-              <button className="blow-btn" onClick={handleBlow}>
-                <span>Phoonk Maro My Cutie Gg🐼🥰❤️!</span>
-              </button>
-            ) : (
-              <div className="wish-granted">
-                <p className="wish-granted-text">🌟 Gg🐼 ki har dua aur wish zaroor poori hogi! 🌟</p>
-                <p className="wish-granted-sub">Ek khaas Panda surprise aapke liye aage hai…</p>
-              </div>
-            )}
           </div>
         </section>
       )}
