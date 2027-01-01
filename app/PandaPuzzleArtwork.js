@@ -11,12 +11,31 @@ export function PandaArtworkContent() {
   return (
     <g id="panda-master-artwork">
       <defs>
-        {/* Background Gradients */}
-        <radialGradient id="art-bg-glow" cx="50%" cy="45%" r="65%">
-          <stop offset="0%" stopColor="#065f46" />
-          <stop offset="50%" stopColor="#022c22" />
-          <stop offset="100%" stopColor="#011611" />
+        {/* Sunlit Forest Clearing Sky & Canopy Gradients */}
+        <linearGradient id="art-forest-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#86efac" />
+          <stop offset="28%" stopColor="#4ade80" stopOpacity="0.45" />
+          <stop offset="58%" stopColor="#166534" />
+          <stop offset="100%" stopColor="#0f3d26" />
+        </linearGradient>
+
+        <radialGradient id="art-forest-sun" cx="50%" cy="18%" r="65%">
+          <stop offset="0%" stopColor="#fef9c3" stopOpacity="0.9" />
+          <stop offset="38%" stopColor="#fde68a" stopOpacity="0.45" />
+          <stop offset="72%" stopColor="#4ade80" stopOpacity="0.12" />
+          <stop offset="100%" stopColor="#0f3d26" stopOpacity="0" />
         </radialGradient>
+
+        <linearGradient id="art-forest-sunbeam" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#fef9c3" stopOpacity="0.34" />
+          <stop offset="100%" stopColor="#fef08a" stopOpacity="0" />
+        </linearGradient>
+
+        <linearGradient id="art-forest-moss" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#4d7c0f" />
+          <stop offset="55%" stopColor="#15803d" />
+          <stop offset="100%" stopColor="#14532d" />
+        </linearGradient>
 
         <linearGradient id="art-gold-crown" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#fef08a" />
@@ -66,15 +85,106 @@ export function PandaArtworkContent() {
         </linearGradient>
       </defs>
 
-      {/* ── 1. BACKGROUND SKY & GLOW ── */}
-      <rect x="0" y="0" width="600" height="400" fill="url(#art-bg-glow)" />
+      {/* ── 1. ENCHANTED SUNLIT FOREST BACKGROUND ── */}
+      {/* Base sunlit forest glade backdrop */}
+      <rect x="0" y="0" width="600" height="400" fill="#134e35" />
+      <rect x="0" y="0" width="600" height="400" fill="url(#art-forest-sky)" opacity="0.78" />
+      <rect x="0" y="0" width="600" height="400" fill="url(#art-forest-sun)" />
 
-      {/* Bokeh circles */}
-      <circle cx="80" cy="90" r="45" fill="#10b981" opacity="0.12" filter="blur(10px)" />
-      <circle cx="520" cy="110" r="55" fill="#fbbf24" opacity="0.14" filter="blur(12px)" />
-      <circle cx="300" cy="210" r="140" fill="#34d399" opacity="0.18" filter="blur(20px)" />
-      <circle cx="160" cy="320" r="60" fill="#f472b6" opacity="0.12" filter="blur(14px)" />
-      <circle cx="470" cy="330" r="65" fill="#38bdf8" opacity="0.12" filter="blur(15px)" />
+      {/* Distant misty forest mountains & pines */}
+      <path d="M 0 215 Q 110 155 240 200 T 460 182 T 600 210 L 600 400 L 0 400 Z" fill="#1e6146" opacity="0.65" />
+      <g fill="#19573d" opacity="0.6">
+        {[58, 96, 138, 178, 422, 464, 508, 548].map((tx, idx) => (
+          <g key={`far-pine-${idx}`} transform={`translate(${tx}, ${152 + (idx % 2) * 14})`}>
+            <polygon points="0,-46 -20,8 20,8" />
+            <polygon points="0,-28 -25,30 25,30" />
+            <polygon points="0,-8 -28,55 28,55" />
+          </g>
+        ))}
+      </g>
+
+      {/* Diagonal golden morning sunbeams filtering through the canopy */}
+      <polygon points="210,0 285,0 165,360 75,360" fill="url(#art-forest-sunbeam)" />
+      <polygon points="295,0 355,0 375,360 245,360" fill="url(#art-forest-sunbeam)" />
+      <polygon points="365,0 425,0 535,360 445,360" fill="url(#art-forest-sunbeam)" />
+
+      {/* Midground storybook woodland trunks & leafy canopies */}
+      <g>
+        {/* Left woodland trees */}
+        <rect x="66" y="135" width="16" height="225" rx="4" fill="#6b4423" />
+        <rect x="128" y="165" width="13" height="195" rx="4" fill="#5a381d" />
+        <circle cx="74" cy="118" r="46" fill="#15803d" opacity="0.92" />
+        <circle cx="104" cy="134" r="36" fill="#16a34a" opacity="0.88" />
+        <circle cx="136" cy="156" r="34" fill="#22c55e" opacity="0.82" />
+        <circle cx="48" cy="144" r="32" fill="#166534" opacity="0.9" />
+
+        {/* Right woodland trees */}
+        <rect x="518" y="132" width="16" height="228" rx="4" fill="#6b4423" />
+        <rect x="458" y="168" width="13" height="192" rx="4" fill="#5a381d" />
+        <circle cx="526" cy="116" r="48" fill="#15803d" opacity="0.92" />
+        <circle cx="494" cy="134" r="37" fill="#16a34a" opacity="0.88" />
+        <circle cx="464" cy="158" r="34" fill="#22c55e" opacity="0.82" />
+        <circle cx="554" cy="146" r="32" fill="#166534" opacity="0.9" />
+
+        {/* Upper canopy leaves framing top corners */}
+        <ellipse cx="95" cy="16" rx="88" ry="30" fill="#14532d" opacity="0.85" />
+        <ellipse cx="505" cy="16" rx="88" ry="30" fill="#14532d" opacity="0.85" />
+      </g>
+
+      {/* Rolling sunlit mossy forest clearing floor */}
+      <path d="M 0 318 Q 160 288 300 310 T 600 306 L 600 400 L 0 400 Z" fill="#15803d" opacity="0.9" />
+      <path d="M 0 340 Q 190 318 350 338 T 600 334 L 600 400 L 0 400 Z" fill="url(#art-forest-moss)" />
+
+      {/* Woodland ferns, wildflowers & tiny storybook mushrooms on left & right floor */}
+      <g>
+        {/* Left bushes & ferns */}
+        <circle cx="58" cy="348" r="24" fill="#22c55e" opacity="0.88" />
+        <circle cx="88" cy="356" r="20" fill="#4ade80" opacity="0.82" />
+        <circle cx="118" cy="364" r="16" fill="#16a34a" opacity="0.85" />
+        {/* Tiny red-cap forest mushroom left */}
+        <rect x="77" y="366" width="6" height="12" rx="2" fill="#fef3c7" />
+        <path d="M 69 367 C 69 356, 91 356, 91 367 Z" fill="#f43f5e" />
+        <circle cx="76" cy="362" r="1.6" fill="#fff" />
+        <circle cx="84" cy="363" r="1.4" fill="#fff" />
+
+        {/* Right bushes & ferns */}
+        <circle cx="542" cy="348" r="24" fill="#22c55e" opacity="0.88" />
+        <circle cx="512" cy="356" r="20" fill="#4ade80" opacity="0.82" />
+        <circle cx="482" cy="364" r="16" fill="#16a34a" opacity="0.85" />
+        {/* Tiny red-cap forest mushroom right */}
+        <rect x="516" y="366" width="6" height="12" rx="2" fill="#fef3c7" />
+        <path d="M 508 367 C 508 356, 530 356, 530 367 Z" fill="#f43f5e" />
+        <circle cx="515" cy="362" r="1.6" fill="#fff" />
+        <circle cx="523" cy="363" r="1.4" fill="#fff" />
+
+        {/* Tiny forest wildflowers */}
+        {[
+          { x: 102, y: 374, c: '#fef08a' },
+          { x: 138, y: 378, c: '#fbcfe8' },
+          { x: 462, y: 376, c: '#fef08a' },
+          { x: 496, y: 372, c: '#fbcfe8' },
+        ].map((fl, fi) => (
+          <circle key={`fflow-${fi}`} cx={fl.x} cy={fl.y} r="3.4" fill={fl.c} />
+        ))}
+      </g>
+
+      {/* Warm golden forest fireflies & dappled sun bokeh */}
+      <circle cx="145" cy="185" r="32" fill="#fef08a" opacity="0.16" filter="blur(10px)" />
+      <circle cx="455" cy="185" r="34" fill="#fde68a" opacity="0.16" filter="blur(10px)" />
+      <circle cx="300" cy="215" r="120" fill="#bbf7d0" opacity="0.16" filter="blur(18px)" />
+      {[
+        { x: 112, y: 205, r: 2.6 },
+        { x: 158, y: 256, r: 2.2 },
+        { x: 444, y: 248, r: 2.4 },
+        { x: 492, y: 198, r: 2.8 },
+        { x: 195, y: 140, r: 2.1 },
+        { x: 405, y: 138, r: 2.3 },
+      ].map((ff, idx) => (
+        <g key={`firefly-${idx}`}>
+          <circle cx={ff.x} cy={ff.y} r={ff.r * 3} fill="#fde047" opacity="0.28" />
+          <circle cx={ff.x} cy={ff.y} r={ff.r} fill="#fef9c3" opacity="0.95" />
+        </g>
+      ))}
 
       {/* ── 2. BAMBOO STALKS (LEFT & RIGHT EDGES) ── */}
       {/* Left bamboo stalks */}
