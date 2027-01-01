@@ -549,6 +549,16 @@
   font-size: clamp(0.95rem, 1.8vw, 1.22rem); color: #bae6fd;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .singing-panda-svg.is-singing .sing-panda-body,
+  .singing-panda-svg.is-singing .sing-panda-head,
+  .singing-panda-svg.is-singing .sing-arm-right,
+  .singing-panda-svg.is-cheering .sing-panda-body,
+  .sing-note {
+    animation: none;
+  }
+}
+
 /* =====================================================
    PANDA GIFT STAGE
 ===================================================== */
