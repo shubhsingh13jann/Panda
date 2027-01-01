@@ -34,6 +34,10 @@ const HAPPY_BIRTHDAY_NOTES = [
   { freq: 349.23, dur: 980, mouth: 'wide', lyric: '🎶 Forever Happy Birthday! 🎉' },
 ]
 
+/**
+ * Cute animated Panda singing Happy Birthday with Web Audio music-box synthesis,
+ * synced mouth movement, floating notes, and cheer animation when candles blow.
+ */
 export default function CakeSingingPanda({ started = false, candleBlown = false }) {
   const [soundOn, setSoundOn] = useState(true)
   const [mouthShape, setMouthShape] = useState('smile')
@@ -328,6 +332,7 @@ export default function CakeSingingPanda({ started = false, candleBlown = false 
         className={`sing-sound-toggle ${soundOn ? 'is-on' : ''}`}
         onClick={handleToggleSound}
         aria-pressed={soundOn}
+        aria-label={soundOn ? 'Mute Happy Birthday song' : 'Play Happy Birthday song'}
       >
         {soundOn ? '🔊 Birthday Song On' : '🔇 Song Muted'}
       </button>
