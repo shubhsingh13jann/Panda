@@ -5,6 +5,10 @@ import { useEffect, useRef, useState } from 'react'
 const LINE_1 = 'Happy Birthday to'
 const LINE_2 = 'my cutest Gg'
 
+/**
+ * Progressive pixel-guided canvas laser writer that traces glowing cursive
+ * "Happy Birthday to my cutest Gg🐼🥰❤️" strokes without hands or pens.
+ */
 export default function LaserCursiveWriter({ started = false }) {
   const canvasRef = useRef(null)
   const fontProbeRef = useRef(null)
@@ -345,6 +349,7 @@ export default function LaserCursiveWriter({ started = false }) {
         type="button"
         className="laser-replay-btn"
         onClick={() => setReplayCount((c) => c + 1)}
+        aria-label="Replay laser cursive birthday message"
       >
         ✍️ Replay Laser
       </button>
