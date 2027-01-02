@@ -72,6 +72,10 @@ function FluffySunsetCloudSVG({ width, tint }) {
   )
 }
 
+/**
+ * Layered daytime-to-sunset sky backdrop combining an aqua sky, sun aura,
+ * translucent pastel rainbow, drifting clouds, valley hills, and distant balloons.
+ */
 export default function BalloonSkyBackdrop() {
   return (
     <div
