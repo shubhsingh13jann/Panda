@@ -218,8 +218,17 @@ function PandaHotAirBalloon({ balloon, sw, sh, basketAnchorX, basketAnchorY, pop
               x: { duration: dur, repeat: Infinity, ease: 'easeInOut', delay },
               y: { duration: dur * 1.15, repeat: Infinity, ease: 'easeInOut', delay },
             }}
-            style={{ transformOrigin: `${x}px ${y}px`, cursor: 'crosshair' }}
+            style={{ transformOrigin: `${x}px ${y}px`, cursor: 'crosshair', outline: 'none' }}
+            role="button"
+            tabIndex={0}
+            aria-label={`Launch birthday dart at ${balloon.name} balloon`}
             onClick={() => onPop(balloon.id, x + offsetX.get(), y + offsetY.get())}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                onPop(balloon.id, x + offsetX.get(), y + offsetY.get())
+              }
+            }}
             onUpdate={(latest) => {
               offsetX.set(typeof latest.x === 'number' ? latest.x : 0)
               offsetY.set(typeof latest.y === 'number' ? latest.y : 0)
