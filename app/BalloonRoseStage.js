@@ -1070,6 +1070,10 @@ function PandaPuzzleGame({ onSolved }) {
    4. MAIN STAGE ORCHESTRATOR
 ══════════════════════════════════════════════ */
 
+/**
+ * Multi-stage Hot-Air Balloon festival flight: dart-popping 6 Panda balloons,
+ * 6-piece sunlit-forest jigsaw puzzle, birthday shayari reveal, and garden transition.
+ */
 export default function BalloonRoseStage({ onComplete }) {
   const { w: sw, h: sh } = useScreenSize()
 
@@ -1100,6 +1104,9 @@ export default function BalloonRoseStage({ onComplete }) {
     return () => {
       timersRef.current.forEach((t) => clearTimeout(t))
       timersRef.current = []
+      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+        audioCtxRef.current.close().catch(() => {})
+      }
     }
   }, [])
 
