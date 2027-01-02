@@ -462,7 +462,8 @@ export function FullPandaArtwork({ style = {}, className = '' }) {
         ...style,
       }}
       className={className}
-      aria-label="Solved Queen Panda Portrait"
+      role="img"
+      aria-label="Solved Queen Panda Portrait in enchanted sunlit forest"
     >
       <PandaArtworkContent />
     </svg>
