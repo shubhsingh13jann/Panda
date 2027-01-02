@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValue, useTransform } from 'framer-motion'
 import {
   FullPandaArtwork,
@@ -8,6 +8,7 @@ import {
   PUZZLE_TILES_CONFIG,
 } from './PandaPuzzleArtwork'
 import BotanicalGardenStage from './BotanicalGardenStage'
+import BalloonSkyBackdrop from './BalloonSkyBackdrop'
 
 /* ══════════════════════════════════════════════
    CONSTANTS & DATA (CONCEPT 2: HOT-AIR BASKET)
@@ -28,7 +29,7 @@ const PANDA_HOT_AIR_CONFIG = [
     lightTheme: '#a7f3d0',
     accessory: 'bamboo',
     xPct: 0.15,
-    yPct: 0.18,
+    yPct: 0.24,
     dur: 3.6,
     delay: 0,
     tilt: 4,
@@ -40,7 +41,7 @@ const PANDA_HOT_AIR_CONFIG = [
     lightTheme: '#fbcfe8',
     accessory: 'flower',
     xPct: 0.29,
-    yPct: 0.11,
+    yPct: 0.18,
     dur: 4.2,
     delay: 0.4,
     tilt: -5,
@@ -52,7 +53,7 @@ const PANDA_HOT_AIR_CONFIG = [
     lightTheme: '#fef3c7',
     accessory: 'crown',
     xPct: 0.44,
-    yPct: 0.20,
+    yPct: 0.26,
     dur: 3.7,
     delay: 0.2,
     tilt: 3,
@@ -64,7 +65,7 @@ const PANDA_HOT_AIR_CONFIG = [
     lightTheme: '#bfdbfe',
     accessory: 'goggles',
     xPct: 0.57,
-    yPct: 0.12,
+    yPct: 0.19,
     dur: 3.9,
     delay: 0.6,
     tilt: -4,
@@ -76,7 +77,7 @@ const PANDA_HOT_AIR_CONFIG = [
     lightTheme: '#ddd6fe',
     accessory: 'heartEyes',
     xPct: 0.71,
-    yPct: 0.19,
+    yPct: 0.25,
     dur: 4.3,
     delay: 0.1,
     tilt: 5,
@@ -88,7 +89,7 @@ const PANDA_HOT_AIR_CONFIG = [
     lightTheme: '#fed7aa',
     accessory: 'bowtie',
     xPct: 0.85,
-    yPct: 0.13,
+    yPct: 0.19,
     dur: 3.5,
     delay: 0.5,
     tilt: -3,
@@ -115,15 +116,15 @@ function useScreenSize() {
 ══════════════════════════════════════════════ */
 
 function PandaHotAirBalloon({ balloon, sw, sh, basketAnchorX, basketAnchorY, popped, onPop }) {
-  const x = balloon.xPct * sw
-  const y = balloon.yPct * sh
-
-  // Screen-specific aerostat radius
-  const r = Math.max(38, Math.min(58, sw * 0.056))
+  // Screen-specific aerostat radius clamped for both narrow phones & short laptop heights
+  const r = Math.max(34, Math.min(54, sw * 0.052, sh * 0.082))
   const ry = r * 1.35
 
   const ax = (balloon.id % 2 === 0 ? 0.012 : -0.012) * sw
-  const ay = 0.02 * sh
+  const ay = 0.018 * sh
+
+  const x = balloon.xPct * sw
+  const y = Math.max(ry * 1.24 + ay + 12, balloon.yPct * sh)
   const { theme, lightTheme, accessory, dur, delay, tilt } = balloon
 
   const offsetX = useMotionValue(0)
@@ -217,8 +218,8 @@ function PandaHotAirBalloon({ balloon, sw, sh, basketAnchorX, basketAnchorY, pop
               x: { duration: dur, repeat: Infinity, ease: 'easeInOut', delay },
               y: { duration: dur * 1.15, repeat: Infinity, ease: 'easeInOut', delay },
             }}
-            style={{ transformOrigin: `${x}px ${y}px`, cursor: 'pointer' }}
-            onClick={() => onPop(balloon.id, x, y)}
+            style={{ transformOrigin: `${x}px ${y}px`, cursor: 'crosshair' }}
+            onClick={() => onPop(balloon.id, x + offsetX.get(), y + offsetY.get())}
             onUpdate={(latest) => {
               offsetX.set(typeof latest.x === 'number' ? latest.x : 0)
               offsetY.set(typeof latest.y === 'number' ? latest.y : 0)
@@ -1065,12 +1066,115 @@ export default function BalloonRoseStage({ onComplete }) {
 
   // Track popped / untethered balloon IDs
   const [poppedIds, setPoppedIds] = useState(new Set())
+  const [flyingDarts, setFlyingDarts] = useState([])
+  const [blasts, setBlasts] = useState([])
 
   // Stage: 'balloons' -> 'puzzle' -> 'shayari' -> 'lotus'
   const [stage, setStage] = useState('balloons')
 
+  const audioCtxRef = useRef(null)
+  const rawAudioRef = useRef({})
+  const decodedAudioRef = useRef({})
+  const targetedIdsRef = useRef(new Set())
+  const timersRef = useRef([])
+
+  useEffect(() => {
+    const urls = { snap: '/sounds/popper-snap.mp3', pop: '/sounds/party-pop.mp3' }
+    Object.entries(urls).forEach(([key, url]) => {
+      fetch(url)
+        .then((res) => (res.ok ? res.arrayBuffer() : null))
+        .then((buf) => {
+          if (buf) rawAudioRef.current[key] = buf
+        })
+        .catch(() => {})
+    })
+    return () => {
+      timersRef.current.forEach((t) => clearTimeout(t))
+      timersRef.current = []
+    }
+  }, [])
+
+  const unlockAudioCtx = useCallback(() => {
+    if (typeof window === 'undefined') return null
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext
+      if (AudioCtx && !audioCtxRef.current) {
+        audioCtxRef.current = new AudioCtx()
+      }
+      const ctx = audioCtxRef.current
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {})
+      }
+      if (ctx) {
+        Object.entries(rawAudioRef.current).forEach(async ([key, buf]) => {
+          if (!decodedAudioRef.current[key]) {
+            try {
+              decodedAudioRef.current[key] = await ctx.decodeAudioData(buf.slice(0))
+            } catch {
+              // Fallback HTMLAudioElement handles un-decoded audio
+            }
+          }
+        })
+      }
+      return ctx
+    } catch {
+      return null
+    }
+  }, [])
+
+  const playBalloonPopSound = useCallback(() => {
+    const ctx = audioCtxRef.current
+    const playKey = (key, vol) => {
+      const decoded = decodedAudioRef.current[key]
+      if (ctx && decoded) {
+        try {
+          const src = ctx.createBufferSource()
+          src.buffer = decoded
+          const g = ctx.createGain()
+          g.gain.setValueAtTime(vol, ctx.currentTime)
+          src.connect(g)
+          g.connect(ctx.destination)
+          src.start(0)
+          return
+        } catch {
+          // Fall through
+        }
+      }
+      try {
+        const audio = new Audio(key === 'snap' ? '/sounds/popper-snap.mp3' : '/sounds/party-pop.mp3')
+        audio.volume = vol
+        audio.play().catch(() => {})
+      } catch {
+        // Optional sound
+      }
+    }
+
+    playKey('snap', 0.92)
+    playKey('pop', 0.72)
+
+    // Crisp punchy balloon-membrane transient pop via Web Audio
+    if (ctx) {
+      try {
+        const now = ctx.currentTime
+        const osc = ctx.createOscillator()
+        const g = ctx.createGain()
+        osc.type = 'sine'
+        osc.frequency.setValueAtTime(340, now)
+        osc.frequency.exponentialRampToValueAtTime(65, now + 0.085)
+        g.gain.setValueAtTime(0.28, now)
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.095)
+        osc.connect(g)
+        g.connect(ctx.destination)
+        osc.start(now)
+        osc.stop(now + 0.1)
+      } catch {
+        // Optional sound
+      }
+    }
+  }, [])
+
   const basketX = sw / 2
-  const basketY = sh * 0.58
+  const basketY = sh * 0.61
   const basketAnchorX = basketX
   const basketAnchorY = basketY - 60
 
@@ -1081,14 +1185,46 @@ export default function BalloonRoseStage({ onComplete }) {
     if (allPopped && stage === 'balloons') {
       const timer = setTimeout(() => {
         setStage('puzzle')
-      }, 1000)
+      }, 1100)
       return () => clearTimeout(timer)
     }
   }, [allPopped, stage])
 
-  const handlePop = (id) => {
-    setPoppedIds((prev) => new Set([...prev, id]))
+  const handlePop = (id, targetX, targetY) => {
+    if (poppedIds.has(id) || targetedIdsRef.current.has(id)) return
+    targetedIdsRef.current.add(id)
+    unlockAudioCtx()
+
+    const dartOriginX = sw * 0.5
+    const dartOriginY = Math.min(sh - 84, basketY + 106)
+    const tx = typeof targetX === 'number' ? targetX : sw * 0.5
+    const ty = typeof targetY === 'number' ? targetY : sh * 0.2
+    const angleDeg = Math.atan2(ty - dartOriginY, tx - dartOriginX) * (180 / Math.PI)
+    const dartKey = `${id}-${Date.now()}`
+
+    setFlyingDarts((prev) => [
+      ...prev,
+      { id: dartKey, startX: dartOriginX, startY: dartOriginY, targetX: tx, targetY: ty, angleDeg },
+    ])
+
+    const impactTimer = window.setTimeout(() => {
+      setFlyingDarts((prev) => prev.filter((d) => d.id !== dartKey))
+      playBalloonPopSound()
+
+      const blastKey = `blast-${dartKey}`
+      const theme = PANDA_HOT_AIR_CONFIG.find((b) => b.id === id)?.theme || '#fbbf24'
+      setBlasts((prev) => [...prev, { id: blastKey, x: tx, y: ty, color: theme }])
+      setPoppedIds((prev) => new Set([...prev, id]))
+
+      const clearBlastTimer = window.setTimeout(() => {
+        setBlasts((prev) => prev.filter((b) => b.id !== blastKey))
+      }, 650)
+      timersRef.current.push(clearBlastTimer)
+    }, 210)
+    timersRef.current.push(impactTimer)
   }
+
+  const remainingDarts = Math.max(0, PANDA_HOT_AIR_CONFIG.length - poppedIds.size)
 
   return (
     <section
@@ -1098,19 +1234,22 @@ export default function BalloonRoseStage({ onComplete }) {
         zIndex: 50,
         overflow: 'hidden',
         background:
-          'radial-gradient(circle at 50% 30%, #065f46 0%, #022c22 65%, #011611 100%)',
+          'linear-gradient(180deg, #1ea7e8 0%, #56ccf2 36%, #99e2fc 60%, #fed7aa 82%, #fbcfe8 100%)',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      {/* ── STAGE 1: PANDA HOT-AIR BALLOONS & WICKER BASKET (SVG) ── */}
+      {/* Combined Aqua Sky + Pastel Rainbow + Sunset Clouds + Distant Balloons + Misty Hills */}
+      {stage !== 'lotus' && <BalloonSkyBackdrop />}
+
+      {/* ── STAGE 1: PANDA HOT-AIR BALLOONS, WICKER BASKET & FLYING DART (SVG) ── */}
       {stage === 'balloons' && (
         <svg
           width="100%"
           height="100%"
-          style={{ width: '100%', height: '100%', display: 'block' }}
+          style={{ position: 'relative', zIndex: 2, width: '100%', height: '100%', display: 'block' }}
           viewBox={`0 0 ${sw} ${sh}`}
         >
           {/* Floating Hot-Air Wicker Basket */}
@@ -1134,6 +1273,74 @@ export default function BalloonRoseStage({ onComplete }) {
               onPop={handlePop}
             />
           ))}
+
+          {/* Impact Blast Shockwaves & Radial Rays */}
+          {blasts.map((b) => (
+            <g key={b.id} style={{ pointerEvents: 'none' }}>
+              <motion.circle
+                cx={b.x}
+                cy={b.y}
+                fill="none"
+                stroke="#fef08a"
+                strokeWidth="4"
+                initial={{ r: 8, opacity: 1 }}
+                animate={{ r: 82, opacity: 0 }}
+                transition={{ duration: 0.45, ease: 'easeOut' }}
+              />
+              <motion.circle
+                cx={b.x}
+                cy={b.y}
+                fill="none"
+                stroke={b.color}
+                strokeWidth="3"
+                initial={{ r: 4, opacity: 0.95 }}
+                animate={{ r: 62, opacity: 0 }}
+                transition={{ duration: 0.38, ease: 'easeOut' }}
+              />
+              {Array.from({ length: 8 }).map((_, ri) => {
+                const ang = (ri / 8) * Math.PI * 2
+                return (
+                  <motion.line
+                    key={ri}
+                    x1={b.x + Math.cos(ang) * 14}
+                    y1={b.y + Math.sin(ang) * 14}
+                    x2={b.x + Math.cos(ang) * 44}
+                    y2={b.y + Math.sin(ang) * 44}
+                    stroke={ri % 2 === 0 ? '#ffffff' : '#fbbf24'}
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                    initial={{ opacity: 1, scale: 0.5 }}
+                    animate={{ opacity: 0, scale: 1.35 }}
+                    transition={{ duration: 0.4, ease: 'easeOut' }}
+                    style={{ transformOrigin: `${b.x}px ${b.y}px` }}
+                  />
+                )
+              })}
+            </g>
+          ))}
+
+          {/* Active Flying Birthday Darts */}
+          {flyingDarts.map((d) => (
+            <motion.g
+              key={d.id}
+              initial={{ x: d.startX, y: d.startY, scale: 1.1 }}
+              animate={{ x: d.targetX, y: d.targetY, scale: 0.92 }}
+              transition={{ duration: 0.21, ease: [0.22, 0.85, 0.36, 1] }}
+              style={{ pointerEvents: 'none' }}
+            >
+              <g transform={`rotate(${d.angleDeg})`}>
+                {/* Sparkle streak behind flying dart */}
+                <line x1="-54" y1="0" x2="-12" y2="0" stroke="rgba(254, 240, 138, 0.78)" strokeWidth="3" strokeLinecap="round" />
+                {/* Feathered tail fins */}
+                <polygon points="-24,0 -34,-8 -20,-4" fill="#f43f5e" stroke="#fef08a" strokeWidth="0.9" />
+                <polygon points="-24,0 -34,8 -20,4" fill="#f43f5e" stroke="#fef08a" strokeWidth="0.9" />
+                {/* Sleek golden dart shaft */}
+                <line x1="-22" y1="0" x2="10" y2="0" stroke="#fbbf24" strokeWidth="4.2" strokeLinecap="round" />
+                {/* Needle tip */}
+                <polygon points="10,-3.5 22,0 10,3.5" fill="#fffbeb" stroke="#d97706" strokeWidth="0.8" />
+              </g>
+            </motion.g>
+          ))}
         </svg>
       )}
 
@@ -1147,6 +1354,8 @@ export default function BalloonRoseStage({ onComplete }) {
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
+            background: 'rgba(6, 24, 38, 0.44)',
+            backdropFilter: 'blur(3px)',
             zIndex: 10,
           }}
         >
@@ -1232,37 +1441,68 @@ export default function BalloonRoseStage({ onComplete }) {
         />
       )}
 
-      {/* ── BOTTOM BANNER MESSAGE (BELOW BASKET AREA) ── */}
+      {/* ── DART QUIVER COUNTER & BOTTOM BANNER MESSAGE ── */}
       {stage === 'balloons' && (
         <div
           style={{
             position: 'absolute',
-            bottom: 'clamp(1rem, 3vh, 2.4rem)',
+            bottom: 'clamp(0.75rem, 2.5vh, 1.8rem)',
             left: '50%',
             transform: 'translateX(-50%)',
             textAlign: 'center',
             pointerEvents: 'none',
             userSelect: 'none',
-            zIndex: 2,
-            width: 'min(94vw, 920px)',
-            padding: '0 12px',
+            zIndex: 5,
+            width: 'min(94vw, 900px)',
+            padding: '0 10px',
             boxSizing: 'border-box',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '8px',
           }}
         >
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '5px 14px',
+              borderRadius: '999px',
+              background: 'rgba(10, 32, 48, 0.72)',
+              border: '1.5px solid rgba(251, 191, 36, 0.6)',
+              boxShadow: '0 6px 18px rgba(0, 0, 0, 0.25)',
+              backdropFilter: 'blur(8px)',
+              color: '#fef08a',
+              fontFamily: 'system-ui, sans-serif',
+              fontSize: 'clamp(0.74rem, 1.5vw, 0.88rem)',
+              fontWeight: 700,
+              letterSpacing: '0.4px',
+            }}
+          >
+            <span>🎯</span>
+            <span>Birthday Darts Ready: {remainingDarts} / 6</span>
+          </div>
+
           <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             style={{
               margin: 0,
-              color: 'rgba(255,255,255,0.96)',
-              fontSize: 'clamp(1.05rem, 2.2vw, 1.85rem)',
+              padding: '8px 18px',
+              borderRadius: '18px',
+              background: 'rgba(6, 28, 38, 0.62)',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
+              backdropFilter: 'blur(8px)',
+              color: 'rgba(255,255,255,0.97)',
+              fontSize: 'clamp(0.95rem, 2vw, 1.55rem)',
               fontFamily: "'Dancing Script', cursive",
               fontWeight: 700,
-              textShadow: '0 2px 14px rgba(0,0,0,0.6)',
-              lineHeight: 1.4,
+              textShadow: '0 2px 10px rgba(0,0,0,0.45)',
+              lineHeight: 1.35,
             }}
           >
-            Gg🐼! Saare 6 Panda Hot-Air Balloons ko tap karke basket ko safe utaro! 🎈🧺 — Har balloon me chhipa hai 1 puzzle piece! 🧩
+            Gg🐼! Kisi bhi Panda Balloon pe tap karke 🎯 Dart maaro aur basket ko safe utaro! 🎈🧺 — Har balloon me chhipa hai 1 puzzle piece! 🧩
           </motion.p>
         </div>
       )}
